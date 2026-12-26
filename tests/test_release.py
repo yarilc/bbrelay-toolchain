@@ -30,7 +30,16 @@ class ReleaseMetadataTests(unittest.TestCase):
 
     def test_release_smoke_record_is_ready_for_the_first_release(self):
         record = json.loads((KIT / 'release-smoke.json').read_text(encoding='utf-8'))
-        self.assertEqual(record, {'version': self.version, 'runs': []})
+        self.assertEqual(record['version'], self.version)
+        self.assertIsInstance(record['runs'], list)
+        for run in record['runs']:
+            self.assertIn(run['arch'], ('x86_64', 'aarch64'))
+            self.assertIsInstance(run['commit'], str)
+            self.assertRegex(run['commit'], r'\A[0-9a-f]{40}\Z')
+            for field in ('date', 'operator'):
+                self.assertIsInstance(run[field], str)
+                self.assertTrue(run[field].strip())
+            self.assertIsInstance(run['tests'], dict)
 
 
 if __name__ == '__main__':

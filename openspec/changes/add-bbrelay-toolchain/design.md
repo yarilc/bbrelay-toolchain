@@ -32,7 +32,7 @@ See proposal.md for why. These facts shape the design:
   version (`2.4.1`), not the kit's (`1.1.0`). It installs the recipe outside the
   kit, prints the `add` command, checks the recipes with hull-core
   `setup/toolchains.py check`, and carries the release files that hull-core's
-  `toolchain-releases` capability requires, copied from `kit-ref-7`.
+  `toolchain-releases` capability requires, copied from `kit-ref-8`.
 - **Admission policy.** A pinned upstream input changes only to a release that
   hull-core's `upstream-update-admission` policy admits. One of its conditions
   is that a candidate has been public for 36 hours. At each kit release,

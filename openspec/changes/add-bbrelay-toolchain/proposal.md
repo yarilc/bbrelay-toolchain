@@ -26,7 +26,7 @@ shared sandbox toolchain library this way, and this kit does it for bbrelay.
   downloaded, the same archive rebuilt from the tag, and the admission record.
 - The recipe check against hull-core, a session smoke test, a README for
   operators, and the release files that every kit carries, with the `.github/`
-  copies from hull-core `kit-ref-7`.
+  copies from hull-core `kit-ref-8`.
 
 ## Capabilities
 
@@ -45,7 +45,7 @@ None. The repository has no specs yet.
 
 - New repository content: `recipes/`, `build.sh`, `build.ps1`, `tests/`,
   `docs/validation.md`, `README.md`, `AGENTS.md`, `CLAUDE.md`, the release
-  files and the `.github/` copies from hull-core `kit-ref-7`.
+  files and the `.github/` copies from hull-core `kit-ref-8`.
 - Sessions: a default toolchain adds the `bbrelay` command to `PATH` in every
   new session of every wrapper. It needs the runtime image's `python3`, which
   all seven images ship, and `git` for the handover checks.
@@ -53,8 +53,11 @@ None. The repository has no specs yet.
   `.bbrelay/` and the role skills, as the bbrelay change describes.
 - Host prerequisites: Python 3.9 or later for the build scripts, and HTTPS
   access to GitHub when `--hull-toolchain add` or `restore` runs.
-- Depends on: the bbrelay release `v0.1.0`, published by the `bbrelay`
-  repository before the recipe can pin it.
+- Depends on:
+  - hull-core `kit-ref-8`, whose `.github/` copies, adopted in task 1.3,
+    include the privacy check that already holds the kit's public baseline;
+  - the bbrelay release `v0.1.0`, published by the `bbrelay` repository
+    before the recipe can pin it (tasks group 2).
 - Out of scope:
   - the bbrelay CLI, its skills and its release archive, which belong to the
     `bbrelay` repository;

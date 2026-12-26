@@ -1,12 +1,12 @@
 # Tasks
 
-Group 2 needs the bbrelay release `v0.1.0`, which the `bbrelay` repository publishes at the end of its change `add-bbrelay`. Groups 1 and 3 do not, and their tests use recipes written in temporary directories.
+Group 1 (task 1.3) needs the hull-core tag `kit-ref-8`, whose `.github/` copies hold the public baselines of `bbrelay` and `bbrelay-toolchain` for the privacy check. Group 2 needs the bbrelay release `v0.1.0`, which the `bbrelay` repository publishes at the end of its change `add-bbrelay`. Group 3 needs neither. The tests of groups 1 and 3 use recipes written in temporary directories. Group 4 builds on all three.
 
 ## 1. Repository scaffolding
 
 - [ ] 1.1 Add `.gitattributes` with `eol=lf` for `*.sh`, `*.py`, `*.ps1`, `*.json` and `*.md`. Add `.gitignore` for `__pycache__/`, `*.pyc`, `.agents` and `.claude`, as in `openspec-toolchain`. Verify that `git check-attr eol -- build.sh build.ps1` reports `lf`, and that `git status` no longer lists `.agents/` or `.claude/`.
 - [ ] 1.2 Add `AGENTS.md`, with the kit introduction and the family workspace block copied unchanged from hull-core, and `CLAUDE.md` holding only `@AGENTS.md`. Add `VERSION` (`0.1.0`, design D4) and a Keep-a-Changelog `CHANGELOG.md` with an `[Unreleased]` section. Verify that the block matches hull-core's `AGENTS.md` byte for byte between its markers.
-- [ ] 1.3 Commit the scaffolding. Then, with a clean tree, run hull-core `python3 -I tools/propagate_kit.py <kit> kit-ref-7`, first as a dry run and then with `--apply`. This copies `.github/` and renders `tests/test_reference_copy.py`. Install the privacy hooks with `python3 -I .github/scripts/privacy.py hooks install`. Verify that `python3 -m unittest tests.test_reference_copy -v` passes.
+- [ ] 1.3 Commit the scaffolding. Then, with a clean tree, run hull-core `python3 -I tools/propagate_kit.py <kit> kit-ref-8`, first as a dry run and then with `--apply`. This copies `.github/` and renders `tests/test_reference_copy.py`. Install the privacy hooks with `python3 -I .github/scripts/privacy.py hooks install`. Verify that `python3 -m unittest tests.test_reference_copy -v` passes.
 
 ## 2. Recipe and pin (`bbrelay-toolchain`)
 
@@ -37,8 +37,8 @@ Group 2 needs the bbrelay release `v0.1.0`, which the `bbrelay` repository publi
 ## 4. Smoke test, release files and validation (`bbrelay-toolchain`)
 
 - [ ] 4.1 Write `tests/smoke-bbrelay.sh` as in "Session smoke test" (design D7): the resolved path and version, `bbrelay init` with the role skills checked, and a unit through the five roles on a temporary board and Git repository with stub OpenSpec skills, offline. Verify with `tests/test_smoke.py` against a fake `/toolchains` root that holds the extracted `v0.1.0` archive, for the passing case and the missing-toolchain case, and check that no temporary files remain.
-- [ ] 4.2 Add `release.json`, listing `tests/smoke-bbrelay.sh`, and an empty `release-smoke.json`. Verify with `tests/test_release.py`, if `kit-ref-7` provides it, or else with the packaging dry-run of `.github/scripts/package_kit.py`, including the checksum check.
-- [ ] 4.3 Complete `docs/validation.md`, listing every check of this change with its result, or as unavailable in the session with the reason. Run the full unit suite with `BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1` and `HULL_REFERENCE_DIR` set to the hull-core `main` checkout. Then run `openspec validate --all --strict`, `git diff --check`, and `python3 -I .github/scripts/privacy.py check --ref refs/heads/<branch>`. The privacy check needs the kit's public baseline, which the hull-core family change adds (Workflow follow-up); propagate that `privacy.py` here before running it. Verify that everything passes with no skips, and record it in `docs/validation.md`.
+- [ ] 4.2 Add `release.json`, listing `tests/smoke-bbrelay.sh`, and an empty `release-smoke.json`. Verify with `tests/test_release.py`, if `kit-ref-8` provides it, or else with the packaging dry-run of `.github/scripts/package_kit.py`, including the checksum check.
+- [ ] 4.3 Complete `docs/validation.md`, listing every check of this change with its result, or as unavailable in the session with the reason. Run the full unit suite with `BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1` and `HULL_REFERENCE_DIR` set to the hull-core `main` checkout. Then run `openspec validate --all --strict`, `git diff --check`, and `python3 -I .github/scripts/privacy.py check --ref refs/heads/<branch>`. The `.github/scripts/privacy.py` that task 1.3 copies from `kit-ref-8` already holds the kit's public baseline (`049c1060ca53208f1d9f1c411d680b6a3ab0be7e`), so the privacy check runs directly, with no later propagation. Verify that everything passes with no skips, and record it in `docs/validation.md`.
 
 ## Follow-up after closure
 
@@ -49,12 +49,13 @@ Group 2 needs the bbrelay release `v0.1.0`, which the `bbrelay` repository publi
 ## Workflow follow-up
 
 - Archive the change after review, then sync `bbrelay-toolchain` to the main specs.
-- A hull-core family change to admit the eleventh kit:
+- Already done before this change's implementation: a hull-core maintenance update added the public baselines of `bbrelay` (`daa8aa4badc7e2c3b81d318cbe818fb7dffa4bc8`) and `bbrelay-toolchain` (`049c1060ca53208f1d9f1c411d680b6a3ab0be7e`) to `.github/scripts/privacy.py` and `toolchain-kit/.github/scripts/privacy.py`, and tagged `kit-ref-8`, which task 1.3 adopts. The family change below does not repeat it.
+- A single hull-core family change to admit the eleventh kit:
   - `tools/parity.py`;
   - the kit count in the family workspace block and in `family-alignment`;
   - the repository table in `docs/toolchains.md`;
   - the bbrelay pin in `tools/update-inputs.json`, owned by `recipes/bbrelay.json`;
-  - the rule of design D5 in `upstream-update-admission`: no 36-hour wait for bbrelay releases before `1.0.0`, every condition from `1.0.0` on;
-  - the public baselines of `bbrelay` (`daa8aa4badc7e2c3b81d318cbe818fb7dffa4bc8`) and `bbrelay-toolchain` (`049c1060ca53208f1d9f1c411d680b6a3ab0be7e`) in `.github/scripts/privacy.py`, propagated to the family. Until then `privacy.py check` and the pre-push hook refuse every ref of both repositories, so this change lands before either one is pushed.
+  - the rule of design D5 in `upstream-update-admission`, with its support in `upstream-update-check` and `tools/update-check.py`: no 36-hour wait for bbrelay releases before `1.0.0`, every condition from `1.0.0` on;
+  - `kit-ref-8` adopted by the ten existing kits, in the same pass as the `AGENTS.md` block sync.
 - Record in the shared memory that `bbrelay` is an independent sibling checkout outside the family, and add `.bbrelay/` to the items it says never to delete at the workspace root.
 - Publish the kit `v0.1.0` following hull-core `toolchain-releases`.

@@ -32,7 +32,7 @@ Group 1 (task 1.3) needs the hull-core tag `kit-ref-8`, whose `.github/` copies 
 
   Verify with `tests/build_ps1_tests.ps1` in the pinned PowerShell 7 image, as hull-core `tools/powershell.sh` runs it, and with PSScriptAnalyzer at warning level. Record Windows PowerShell 5.1 as unavailable in the session.
 - [ ] 3.3 Run the pinned ShellCheck at warning level on every tracked shell script, and fix every finding. Verify that the run is clean.
-- [ ] 3.4 Write `README.md` (requirement "Operator documentation"): installation from a kit release on each platform, registration, the pinned bbrelay version and its release, upgrade and rollback, each starting from a new board, and a pointer to the bbrelay README for group setup and commands. Verify with `tests/test_readme.py`: the archive names match `VERSION`, and the bbrelay version and URL match the recipe.
+- [x] 3.4 Write `README.md` (requirement "Operator documentation"): installation from a kit release on each platform, registration, the pinned bbrelay version and its release, upgrade and rollback, each starting from a new board, and a pointer to the bbrelay README for group setup and commands. Verify with `tests/test_readme.py`: the archive names match `VERSION`, and the bbrelay version and URL match the recipe.
 
 ## 4. Smoke test, release files and validation (`bbrelay-toolchain`)
 

@@ -32,7 +32,7 @@ Group 2 needs the bbrelay release `v0.1.0`, which the `bbrelay` repository publi
 
   Verify with `tests/build_ps1_tests.ps1` in the pinned PowerShell 7 image, as hull-core `tools/powershell.sh` runs it, and with PSScriptAnalyzer at warning level. Record Windows PowerShell 5.1 as unavailable in the session.
 - [ ] 3.3 Run the pinned ShellCheck at warning level on every tracked shell script, and fix every finding. Verify that the run is clean.
-- [ ] 3.4 Write `README.md` (requirement "Operator documentation"): installation from a kit release on each platform, registration, the pinned bbrelay version and its release, upgrade and rollback, and a pointer to the bbrelay README for group setup and commands. Verify with `tests/test_readme.py`: the archive names match `VERSION`, and the bbrelay version and URL match the recipe.
+- [ ] 3.4 Write `README.md` (requirement "Operator documentation"): installation from a kit release on each platform, registration, the pinned bbrelay version and its release, upgrade and rollback, each starting from a new board, and a pointer to the bbrelay README for group setup and commands. Verify with `tests/test_readme.py`: the archive names match `VERSION`, and the bbrelay version and URL match the recipe.
 
 ## 4. Smoke test, release files and validation (`bbrelay-toolchain`)
 

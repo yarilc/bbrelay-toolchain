@@ -99,7 +99,7 @@ The kit SHALL provide `tests/smoke-bbrelay.sh` to run offline in a session with 
 `README.md` SHALL describe:
 - installation from the kit's published release on every supported platform, and registration;
 - the pinned bbrelay version, and where its release and README are;
-- upgrade and rollback.
+- upgrade and rollback, each of which starts from a new bbrelay board, because bbrelay does not upgrade boards.
 
 It SHALL point to the bbrelay README for setting up a group and for the commands, rather than repeat them.
 

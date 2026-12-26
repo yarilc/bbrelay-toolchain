@@ -197,10 +197,12 @@ check is recorded as unavailable in the session, and the pin waits for it.
 This is a new kit, so nothing needs migrating.
 
 - **Upgrade bbrelay:** release the kit with the new pin, then run its build
-  and `add`. Running sessions get the new CLI live; bbrelay's board format
-  rules cover the switch.
+  and `add`, between units, with no assignment open. Running sessions get the
+  new CLI live, and it refuses the existing board, because bbrelay boards are
+  transient and are not upgraded (bbrelay design D15). The operator removes
+  `.bbrelay/` and runs `bbrelay init`, and the sessions join again.
 - **Roll back:** register the previous recipe again, or remove the
-  toolchain.
+  toolchain. A rollback also starts from a new board.
 
 ## Open Questions
 

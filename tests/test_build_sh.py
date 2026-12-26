@@ -13,7 +13,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRE_REFERENCE_ENV = 'BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE'
-WRAPPERS = ('hull-core', 'hull-amber', 'hull-jade', 'hull-slate', 'hull-quartz', 'hull-cobalt')
+WRAPPERS = ('hull-core', 'hull-amber', 'hull-cobalt', 'hull-jade', 'hull-opal', 'hull-quartz', 'hull-slate')
 VERSION = '0.1.0'
 SHA256 = 'a' * 64
 URL = f'https://github.com/yarilc/bbrelay/releases/download/v{VERSION}/bbrelay-{VERSION}.tar'

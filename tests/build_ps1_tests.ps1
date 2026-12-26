@@ -229,7 +229,7 @@ Invoke-TestCase 'Default build installs the unchanged recipe with the py launche
     Confirm-Condition ($r.Stdout.Contains("Set-Location -LiteralPath '" + $registerDir.Replace("'", "''") + "'")) 'missing Set-Location'
     Confirm-Condition ($r.Stdout.Contains("hull-core --hull-toolchain add '" + $recipePath.Replace("'", "''") + "'")) 'missing add command'
     Confirm-Condition ($r.Stdout.Contains('downloads the pinned archive from GitHub')) 'missing download note'
-    foreach ($wrapper in @('hull-core', 'hull-amber', 'hull-jade', 'hull-slate', 'hull-quartz', 'hull-cobalt')) {
+    foreach ($wrapper in @('hull-core', 'hull-amber', 'hull-cobalt', 'hull-jade', 'hull-opal', 'hull-quartz', 'hull-slate')) {
         Confirm-Condition ($r.Stdout.Contains($wrapper)) ('missing wrapper ' + $wrapper)
     }
     $calls = @(Get-StubCall $work)

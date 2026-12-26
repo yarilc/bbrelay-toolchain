@@ -17,7 +17,7 @@
 # command that registers the recipe.
 set -Eeuo pipefail
 
-WRAPPERS='hull-core, hull-amber, hull-jade, hull-slate, hull-quartz or hull-cobalt'
+WRAPPERS='hull-core, hull-amber, hull-cobalt, hull-jade, hull-opal, hull-quartz or hull-slate'
 
 die() { printf 'build.sh: %s\n' "$*" >&2; exit 1; }
 

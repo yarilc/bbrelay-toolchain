@@ -1,5 +1,64 @@
 # Validation record
 
+## `add-bbrelay-toolchain` verification fixes (2026-12-26)
+
+### Environment
+
+- Same Linux `aarch64` session as part 2: host Python 3.11.2, Podman 4.3.1,
+  workspace on `virtiofs`, sibling `hull-core` read-only at `main`
+  `77df74b`, and network access for the ShellCheck image and release checks.
+- Host Python tests used private `0700` temporary directories under
+  `.scratch/add-bbrelay-toolchain/`; PowerShell ran offline in cached
+  `localhost/powershell:1.1.0` (PowerShell 7.6.11, PSScriptAnalyzer 1.25.0)
+  with the checkout read-only and `--network=none --pull=never --user
+  1000:1000`.
+
+### Fixes
+
+- `build.sh` and `build.ps1` now name all seven Hull products in the printed
+  registration hints (`hull-core`, `hull-amber`, `hull-cobalt`, `hull-jade`,
+  `hull-opal`, `hull-quartz`, `hull-slate`); both test suites assert all
+  seven and `README.md` names them in the registration section.
+- `README.md` now states the upgrade and rollback ordering: `add` runs
+  between units with no assignment open; running sessions receive the
+  new/previous CLI live and their next command refuses the old/current board;
+  after removing `.bbrelay/` and running `bbrelay init`, sessions join the new
+  board again and the coordinator queues the open units again.
+  `tests/test_readme.py` asserts this guidance.
+- The pending post-closure host follow-ups are listed below.
+
+### Re-run results
+
+| Check | Result |
+| --- | --- |
+| Full unit suite: `TMPDIR=... BBRELAY_TOOLCHAIN_TEST_TMPDIR=... HULL_TEST_TMPDIR=... HULL_REFERENCE_DIR=<hull-core> BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1 python3 -I -B -m unittest discover -s tests -v` | Pass: `Ran 42 tests in 5.281s`, `OK`, 0 skips (exit 0). All seven-product hint assertions in `test_build_sh.py` and the README upgrade/rollback assertions passed. |
+| `bash ../hull-core/tools/shellcheck.sh .` | Pass: exit 0, no findings (pinned ShellCheck image ran under `linux/amd64` emulation with the platform warning only). |
+| `tests/build_ps1_tests.ps1` and PSScriptAnalyzer 1.25.0 in `localhost/powershell:1.1.0` | Pass: `Passed: 12, failed: 0, skipped: 1` (Windows-only UNC case), exit 0; `PSScriptAnalyzer 1.25.0`, `PSScriptAnalyzer clean`, exit 0. |
+| `python3 -I .github/scripts/package_kit.py --check-version` | Pass: `bbrelay-toolchain 0.1.0` (exit 0). |
+| Packaging dry run: `SOURCE_DATE_EPOCH=1798310175 python3 -I .github/scripts/package_kit.py --output-dir <scratch>/fix-dist` | Pass: `Packaged bbrelay-toolchain-v0.1.0.tar.gz and bbrelay-toolchain-v0.1.0.zip (7 files)`; `sha256sum -c SHA256SUMS` reported both `OK`. Exact `SHA256SUMS`: `ba31c57a9d2ca14feda8279538d7a0ce0d0c6265f109757c322d259fb640e717  bbrelay-toolchain-v0.1.0.tar.gz` and `7f2a2ee7c4ccae47a1257bbcf492155528854adca31dbc80ce1056ce6aee0b84  bbrelay-toolchain-v0.1.0.zip`. |
+| `openspec validate --all --strict` | Pass: `1 passed, 0 failed (1 items)` (`change/add-bbrelay-toolchain`), exit 0. |
+| `git diff --check` | Pass (exit 0). |
+| `python3 -I .github/scripts/privacy.py staged` before the fix commit; `python3 -I .github/scripts/privacy.py check --ref refs/heads/add-bbrelay-toolchain` after it | Pass (exit 0). |
+
+### Pending post-closure host follow-ups
+
+These runs from `tasks.md` "Follow-up after closure" were not available in
+this session and remain pending after closure:
+
+- **Native Linux `x86_64` and `aarch64`:** register the installed recipe with
+  a Hull wrapper on both native architectures, run the offline
+  `bash tests/smoke-bbrelay.sh` in a session, and record both results in
+  `release-smoke.json` for `v0.1.0`.
+- **macOS Apple Silicon:** run `./build.sh` and the printed
+  `--hull-toolchain add`, run the offline `bash tests/smoke-bbrelay.sh` in a
+  session, and run `--hull-toolchain restore` after recreating the Podman
+  Machine.
+- **Windows:** run `build.ps1` and the printed `--hull-toolchain add` on
+  Windows PowerShell 5.1 and PowerShell 7, including the Windows read-only
+  recipe attribute and default DrvFS check and the skipped UNC recipe-dir test
+  case, then run `--hull-toolchain restore` after recreating the Podman
+  Machine.
+
 ## `add-bbrelay-toolchain` Groups 2, 3.3–3.4 and 4, part 2 (2026-12-26)
 
 ### Environment

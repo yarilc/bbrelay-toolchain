@@ -53,6 +53,10 @@ class ReadmeTests(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertIn(text, README)
+        for wrapper in ('hull-core', 'hull-amber', 'hull-cobalt', 'hull-jade',
+                        'hull-opal', 'hull-quartz', 'hull-slate'):
+            with self.subTest(wrapper=wrapper):
+                self.assertIn(wrapper, README)
 
     def test_platform_release_install_sections(self):
         headings = (
@@ -96,6 +100,14 @@ class ReadmeTests(unittest.TestCase):
         self.assertIn('**Roll back:**', section)
         self.assertGreaterEqual(section.count('.bbrelay/'), 2)
         self.assertGreaterEqual(section.count('bbrelay init'), 2)
+        flat = ' '.join(section.split())
+        self.assertGreaterEqual(flat.count('between units, with no assignment open'), 2)
+        self.assertIn('receive the new CLI live', flat)
+        self.assertIn('refuses the old board', flat)
+        self.assertIn('receive the previous CLI live', flat)
+        self.assertIn('refuses the current board', flat)
+        self.assertGreaterEqual(flat.count('the sessions join the new board again'), 2)
+        self.assertGreaterEqual(flat.count('the coordinator queues the open units again'), 2)
 
     def test_maintainer_checks_are_documented(self):
         for text in (

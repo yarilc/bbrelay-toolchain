@@ -109,9 +109,11 @@ command, for example:
 cd /home/me/kits/bbrelay-toolchain-v0.1.0 && hull-core --hull-toolchain add /home/me/.config/bbrelay-toolchain/bbrelay.json
 ```
 
-Any wrapper works in place of `hull-core`. After registration, start a new
-session; `--hull-toolchain add` downloads the pinned bbrelay archive from
-GitHub and verifies its SHA-256 before extracting it.
+Any of the seven Hull products (`hull-core`, `hull-amber`, `hull-cobalt`,
+`hull-jade`, `hull-opal`, `hull-quartz` or `hull-slate`) works in place of
+`hull-core`. After registration, start a new session; `--hull-toolchain add`
+downloads the pinned bbrelay archive from GitHub and verifies its SHA-256
+before extracting it.
 
 ### macOS (Apple Silicon Podman Machine)
 
@@ -217,14 +219,19 @@ setting up a group, role skills and commands, follow the
 - **Upgrade:** install the new kit release next to the current one, for
   example under `~/kits/bbrelay-toolchain-vX.Y.Z/` or
   `C:\Kits\bbrelay-toolchain-vX.Y.Z\`, run its `./build.sh` or `.\build.ps1`,
-  then the printed `--hull-toolchain add` command. Start new sessions only
-  after updating the board: bbrelay boards are transient and never upgraded,
-  so between units remove `.bbrelay/` and run `bbrelay init` again. Keep the
-  previous kit directory until you no longer need to roll back.
+  then run the printed `--hull-toolchain add` command. Run `add` **between
+  units, with no assignment open**. Running sessions receive the new CLI
+  live; their next `bbrelay` command refuses the old board, because bbrelay
+  boards are transient and are never upgraded. Remove `.bbrelay/` and run
+  `bbrelay init`; the sessions join the new board again, and the coordinator
+  queues the open units again. Keep the previous kit directory until you no
+  longer need to roll back.
 - **Roll back:** build and register the previous kit release, or run
-  `--hull-toolchain add` with its previously generated recipe. Rollback also
-  starts from a new board: between units remove `.bbrelay/` and run
-  `bbrelay init` again.
+  `--hull-toolchain add` with its previously generated recipe. Run `add`
+  **between units, with no assignment open**. Running sessions receive the
+  previous CLI live; their next `bbrelay` command refuses the current board.
+  Remove `.bbrelay/` and run `bbrelay init`; the sessions join the new board
+  again, and the coordinator queues the open units again.
 
 The bbrelay README's upgrade section has the operator steps; this kit only
 changes which bbrelay version the toolchain provides.

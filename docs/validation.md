@@ -1,5 +1,65 @@
 # Validation record
 
+## `add-bbrelay-toolchain` Groups 2, 3.3–3.4 and 4, part 2 (2026-12-26)
+
+### Environment
+
+- Same session environment as part 1: Linux `aarch64`, host Python 3.11.2,
+  Podman 4.3.1, workspace on `virtiofs`, with network access for the release
+  download, the pinned ShellCheck image pull and the package checks.
+- `hull-core` reference for the recipe check: sibling checkout at `main`
+  `77df74b` (read-only); `bbrelay` and other kits were read-only and no file
+  outside `bbrelay-toolchain` was changed.
+- Host Python tests used private `0700` temporary directories under
+  `.scratch/add-bbrelay-toolchain/` through `TMPDIR`,
+  `BBRELAY_TOOLCHAIN_TEST_TMPDIR` and `HULL_TEST_TMPDIR`;
+  `HULL_REFERENCE_DIR` named the sibling `hull-core` and
+  `BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1`.
+- PowerShell checks were re-run offline in cached
+  `localhost/powershell:1.1.0` (PowerShell 7.6.11, PSScriptAnalyzer 1.25.0)
+  with the checkout read-only and `--network=none --pull=never --user
+  1000:1000`.
+
+### Group 2 — recipe and pin (tasks 2.1–2.3)
+
+| Check | Result |
+| --- | --- |
+| Pin download, `SHA256SUMS` and rebuild (task 2.1) | Pass: `2026-12-26T18:27:30Z`; downloaded `bbrelay-0.1.0.tar` and `SHA256SUMS` from the `v0.1.0` release (published `2026-12-26T18:24:20Z`, GA, not pre-release or withdrawn); changelog reviewed; admitted under D5 with the 36-hour condition not applying before `1.0.0`. Downloaded asset, `SHA256SUMS` line and archive rebuilt from tag `v0.1.0` (commit `734ca4b822979191be5067db2893eff55899334d`) in a disposable clone with `python3 -I tools/pack.py` were all `53ba58e88bd5403e2b8a43812474dec9e0e84272fb858eca97ca94c35b5a7e1a` and byte-identical; `sha256sum -c SHA256SUMS` reported `bbrelay-0.1.0.tar: OK`. Full record in the pin verification section below. |
+| `tests/test_recipes.py` with the hull-core reference and gate | Pass: 8 tests, `OK`. Recipe fields and session settings, URL/version disagreement naming `0.2.0` and `0.1.0`, SHA-256 against the validation record, and the committed recipe's hull-core check (`Toolchain recipe bbrelay 0.1.0 passes the check.`). |
+| `tests/test_recipes.py` without sibling `hull-core`, no gate | Pass: 8 tests, `OK (skipped=1)`; the committed-recipe check skipped with `no usable hull-core checkout for the recipe check: ... is not a hull-core checkout; set HULL_REFERENCE_DIR`. |
+| The same without sibling `hull-core`, `BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1` | Expected failure: exit 1, `FAILED (failures=1)` with `no usable hull-core checkout for the recipe check: ... is not a hull-core checkout; set HULL_REFERENCE_DIR`. |
+| `tests/test_build_sh.py` | Pass: 16 tests, `OK` (now including `test_committed_recipe_builds_unchanged_and_passes_the_hull_core_check` against the real `recipes/bbrelay.json`; the installed copy was byte-identical and passed the hull-core check). |
+
+### Task 3.3 — pinned ShellCheck
+
+| Check | Result |
+| --- | --- |
+| `bash ../hull-core/tools/shellcheck.sh .` on `build.sh` and `tests/smoke-bbrelay.sh` | Pass (exit 0) after fixing findings. The pinned image `docker.io/koalaman/shellcheck@sha256:f619045892a01fc24fca1f0e496db18fc4f8db6f71bd691d3042ad33bfac6514` was pulled and ran under `linux/amd64` emulation (platform warning only). The first run reported three SC1010 warnings in `tests/smoke-bbrelay.sh` for unquoted `done` arguments; quoting the report outcomes made the next run clean. The earlier offline attempt is in part 1. |
+
+### Group 3.4 — operator documentation (task 3.4)
+
+| Check | Result |
+| --- | --- |
+| `python3 -B -m unittest tests.test_readme -v` | Pass: 6 tests, `OK`. Covered all platform sections, release archive names and download paths matching `VERSION`, pinned bbrelay version/URL and SHA-256 matching the recipe, build options and paths, upgrade and rollback starting from a new board, and maintainer checks. |
+| `python3 -I .github/scripts/package_kit.py --check-version` | Pass: `bbrelay-toolchain 0.1.0` (exit 0). |
+
+### Group 4 — smoke test, release files and full validation
+
+| Check | Task | Result |
+| --- | --- | --- |
+| `PATH=<extracted archive>/bin:$PATH BBRELAY_TOOLCHAIN_ROOT=<extracted archive> TMPDIR=<private> bash tests/smoke-bbrelay.sh` | 4.1 | Pass: `bbrelay smoke test passed (bbrelay 0.1.0).` and no temporary files remained. The archive was extracted from the sibling `bbrelay/dist/bbrelay-0.1.0.tar`. |
+| `tests/test_smoke.py` with the extracted real archive in a fake toolchain root | 4.1 | Pass: 7 tests, `OK`, 0 skips; passing session, missing toolchain, missing CLI, `bbrelay` from elsewhere, version mismatch, cleanup after a failed workflow and executable smoke script. |
+| `tests/test_smoke.py` in a standalone checkout cut off from sibling `bbrelay` (fixture CLI fallback) | 4.1 | Pass: 7 tests, `OK`, 0 skips (`Ran 7 tests in 2.283s`). A forced fixture run also passed 7/7; hosted CI without the sibling/archive exercises the fixture, while a checkout with the sibling archive exercises the real CLI, both skip-free. |
+| `tests/test_release.py` | 4.2 | Pass: 3 tests, `OK` (VERSION format, `## [0.1.0]` changelog section, `release.json` smoke script exists and is executable, empty `release-smoke.json` version `0.1.0`). `CHANGELOG.md` records the new recipe, build scripts, smoke test and README under `## [0.1.0] - 2026-12-26` with an empty `## [Unreleased]` above it, as required by `test_release.py` and the packaging check. |
+| `python3 -I .github/scripts/package_kit.py --report-smoke` | 4.2 | Exit 0: `note: release-smoke.json does not confirm v0.1.0: x86_64: no run recorded | aarch64: no run recorded` (expected for the empty first-release record). `--unit-tests` listed `tests/test_build_sh.py`, `tests/test_readme.py`, `tests/test_recipes.py`, `tests/test_reference_copy.py`, `tests/test_release.py`, `tests/test_smoke.py`. |
+| Packaging dry run twice with `SOURCE_DATE_EPOCH=1798310029` (`package_kit.py --output-dir ...`) | 4.2 | Pass both runs: `Packaged bbrelay-toolchain-v0.1.0.tar.gz and bbrelay-toolchain-v0.1.0.zip (7 files)`; `sha256sum -c SHA256SUMS` reported both `OK`; the two `SHA256SUMS`, tarballs and ZIPs were byte-identical (`cmp` exit 0). Exact `SHA256SUMS`: `95fb58a3021a510e35bcc81419f47e585ee7e436fbc9d77430b5ea0cae4d6e4e  bbrelay-toolchain-v0.1.0.tar.gz` and `9c7476711fb1b76665b0e5ef3e61a69bed29c86594648c847c70cef8f8dc8eda  bbrelay-toolchain-v0.1.0.zip`. The payload is `CHANGELOG.md`, `LICENSE`, `README.md`, `VERSION`, `build.ps1`, `build.sh` and `recipes/bbrelay.json`. |
+| Full unit suite: `TMPDIR=... BBRELAY_TOOLCHAIN_TEST_TMPDIR=... HULL_TEST_TMPDIR=... HULL_REFERENCE_DIR=<hull-core> BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1 python3 -m unittest discover -s tests -v` | 4.3 | Pass: `Ran 42 tests in 4.342s`, `OK`, 0 skips (build.sh 16, README 6, recipes 8, reference copy 2, release 3, smoke 7). |
+| `tests/build_ps1_tests.ps1` and PSScriptAnalyzer re-run | 4.3 | Pass: `Passed: 12, failed: 0, skipped: 1` (Windows-only UNC case); `PSScriptAnalyzer 1.25.0`, `PSScriptAnalyzer clean`. |
+| `openspec validate --all --strict` | 4.3 | Pass: `1 passed, 0 failed (1 items)` (`change/add-bbrelay-toolchain`). |
+| `git diff --check` | 4.3 | Pass (exit 0). |
+| `python3 -I .github/scripts/privacy.py staged` before the Group 4 commit; `check --ref refs/heads/add-bbrelay-toolchain` after it | 4.3 | Pass (exit 0). |
+| Task checklist | 4.3 | 13 of 13 tasks `[x]`. No merge, archive or push was performed. |
+
 ## `add-bbrelay-toolchain` pin verification and admission (2026-12-26)
 
 ### Pin verification (task 2.1)
@@ -77,13 +137,12 @@ The downloaded and rebuilt archives were also byte-identical, and
 | PSScriptAnalyzer 1.25.0 at warning and error severity on `build.ps1` and `tests/build_ps1_tests.ps1` | 3.2 | Pass: no findings (`PSScriptAnalyzer clean`). |
 | Embedded Python recipe validator from `build.ps1`, run with host Python 3.11.2 | 3.2 | Pass on a valid recipe (`0.1.0`), a URL/version mismatch naming `0.2.0` and `0.1.0`, and a malformed SHA-256 naming the 64 lowercase hexadecimal digits requirement. |
 | Windows PowerShell 5.1 and PowerShell 7 on Windows | 3.2 | **Unavailable in this session:** no Windows host. The Linux PowerShell 7 run checks the script logic with stubs, but whether the read-only attribute is published on Windows and the UNC path refusal remain for a Windows host. |
-| `shellcheck` CLI and pinned ShellCheck image (`docker.io/koalaman/shellcheck@sha256:f619045892a01fc24fca1f0e496db18fc4f8db6f71bd691d3042ad33bfac6514`) | 3.3 | **Pending network/unrestricted session; task 3.3 remains unchecked.** `command -v shellcheck` exited 1, `podman image exists` for the pinned image exited 1, the local image list has no ShellCheck image, and `podman run --pull=never --network=none ... --version` failed with `image not known` (exit 125). It will run with task 2.1 when network access is available. |
+| `shellcheck` CLI and pinned ShellCheck image (`docker.io/koalaman/shellcheck@sha256:f619045892a01fc24fca1f0e496db18fc4f8db6f71bd691d3042ad33bfac6514`) | 3.3 | Initially unavailable offline (`command -v shellcheck` exit 1, image absent, `podman run --pull=never ...` exit 125 `image not known`); **completed in part 2 above**: image pulled, three SC1010 warnings fixed, final ShellCheck exit 0. |
 | `python3 -I .github/scripts/privacy.py staged` before the Group 3 commit; `python3 -I .github/scripts/privacy.py check --ref refs/heads/add-bbrelay-toolchain` after it | 3.1–3.3 | Pass (exit 0). |
 | `openspec validate --all --strict` | Group 3 | Pass: `1 passed, 0 failed (1 items)` (`change/add-bbrelay-toolchain`). |
 | `git diff --check` | Group 3 | Pass (no whitespace errors). |
 
-### Deferred to part 2
+### Part 2
 
-Groups 2 (tasks 2.1–2.3), task 3.4, and Group 4 (tasks 4.1–4.3) are not
-started: they wait for the `bbrelay v0.1.0` release; task 3.3 also waits for a
-network-capable session. No merge or archive was performed.
+Groups 2 (tasks 2.1–2.3), task 3.3, task 3.4 and Group 4 (tasks 4.1–4.3) are
+recorded in the part 2 section above. No merge or archive was performed.

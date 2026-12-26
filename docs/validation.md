@@ -1,5 +1,17 @@
 # Validation record
 
+### Archive (2026-12-26)
+
+Verifier's `openspec-verify-change` re-check of `bbrelay-toolchain` at
+`8d0c93b` returned a clean `PASS` with 0 findings. The completed
+`add-bbrelay-toolchain` change was archived to
+`openspec/changes/archive/2026-12-26-add-bbrelay-toolchain/`, syncing the
+`bbrelay-toolchain` delta into the main spec
+`openspec/specs/bbrelay-toolchain/spec.md` (10 requirements added).
+`openspec validate --all --strict` reported `1 passed, 0 failed (1 items)`
+(`spec/bbrelay-toolchain`), `git diff --check` exited 0, and
+`openspec list --json` reported no active changes.
+
 ## `add-bbrelay-toolchain` verification fixes (2026-12-26)
 
 ### Environment

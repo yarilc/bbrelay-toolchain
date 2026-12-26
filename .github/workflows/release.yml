@@ -1,0 +1,73 @@
+name: Release
+
+# Shared toolchain kit release, copied byte-for-byte from hull-core
+# toolchain-kit/ at the kit-ref-N tag named in tests/test_reference_copy.py.
+# Smoke tests are not run here: an operator runs them in Hull sessions on
+# x86_64 and aarch64 and records them in release-smoke.json, which this
+# workflow checks against the tagged commit before publishing.
+
+on:
+  push:
+    tags:
+      - 'v[0-9]*.[0-9]*.[0-9]*'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Validate tag, changelog and operator smoke record, then package
+        run: |
+          set -Eeuo pipefail
+          tag=${GITHUB_REF_NAME}
+          version=${tag#v}
+          python3 -I -B .github/scripts/package_kit.py --check-tag "$tag"
+          python3 -I -B .github/scripts/package_kit.py --check-smoke "$tag"
+          export SOURCE_DATE_EPOCH
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          rm -rf dist
+          python3 -I -B .github/scripts/package_kit.py --tag "$tag" --output-dir dist
+          (cd dist && sha256sum -c SHA256SUMS)
+          python3 -I -B .github/scripts/package_kit.py --extract-notes "$version" > "$RUNNER_TEMP/RELEASE_NOTES.md"
+
+      - name: Generate build provenance attestations
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: 'dist/*'
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          kit=$(python3 -I -B .github/scripts/package_kit.py --check-version | cut -d' ' -f1)
+          tag=${GITHUB_REF_NAME}
+          gh release create "$tag" \
+            dist/*.tar.gz \
+            dist/*.zip \
+            dist/SHA256SUMS \
+            --title "$kit $tag" \
+            --notes-file "$RUNNER_TEMP/RELEASE_NOTES.md" \
+            --verify-tag

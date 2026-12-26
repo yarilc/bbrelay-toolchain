@@ -4,9 +4,9 @@ Group 1 (task 1.3) needs the hull-core tag `kit-ref-8`, whose `.github/` copies 
 
 ## 1. Repository scaffolding
 
-- [ ] 1.1 Add `.gitattributes` with `eol=lf` for `*.sh`, `*.py`, `*.ps1`, `*.json` and `*.md`. Add `.gitignore` for `__pycache__/`, `*.pyc`, `.agents` and `.claude`, as in `openspec-toolchain`. Verify that `git check-attr eol -- build.sh build.ps1` reports `lf`, and that `git status` no longer lists `.agents/` or `.claude/`.
-- [ ] 1.2 Add `AGENTS.md`, with the kit introduction and the family workspace block copied unchanged from hull-core, and `CLAUDE.md` holding only `@AGENTS.md`. Add `VERSION` (`0.1.0`, design D4) and a Keep-a-Changelog `CHANGELOG.md` with an `[Unreleased]` section. Verify that the block matches hull-core's `AGENTS.md` byte for byte between its markers.
-- [ ] 1.3 Commit the scaffolding. Then, with a clean tree, run hull-core `python3 -I tools/propagate_kit.py <kit> kit-ref-8`, first as a dry run and then with `--apply`. This copies `.github/` and renders `tests/test_reference_copy.py`. Install the privacy hooks with `python3 -I .github/scripts/privacy.py hooks install`. Verify that `python3 -m unittest tests.test_reference_copy -v` passes.
+- [x] 1.1 Add `.gitattributes` with `eol=lf` for `*.sh`, `*.py`, `*.ps1`, `*.json` and `*.md`. Add `.gitignore` for `__pycache__/`, `*.pyc`, `.agents` and `.claude`, as in `openspec-toolchain`. Verify that `git check-attr eol -- build.sh build.ps1` reports `lf`, and that `git status` no longer lists `.agents/` or `.claude/`.
+- [x] 1.2 Add `AGENTS.md`, with the kit introduction and the family workspace block copied unchanged from hull-core, and `CLAUDE.md` holding only `@AGENTS.md`. Add `VERSION` (`0.1.0`, design D4) and a Keep-a-Changelog `CHANGELOG.md` with an `[Unreleased]` section. Verify that the block matches hull-core's `AGENTS.md` byte for byte between its markers.
+- [x] 1.3 Commit the scaffolding. Then, with a clean tree, run hull-core `python3 -I tools/propagate_kit.py <kit> kit-ref-8`, first as a dry run and then with `--apply`. This copies `.github/` and renders `tests/test_reference_copy.py`. Install the privacy hooks with `python3 -I .github/scripts/privacy.py hooks install`. Verify that `python3 -m unittest tests.test_reference_copy -v` passes.
 
 ## 2. Recipe and pin (`bbrelay-toolchain`)
 

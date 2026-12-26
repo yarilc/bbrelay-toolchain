@@ -1,6 +1,37 @@
 # Validation record
 
-### Archive (2026-12-26)
+## macOS Apple Silicon operator validation (2026-12-26)
+
+The operator validated published `bbrelay-toolchain` `main` `07c6359`
+(hosted CI run `51999406214` passed) on Apple Silicon macOS (`aarch64`,
+Podman Machine):
+
+- `./build.sh` installed the recipe (`bbrelay 0.1.0`) under
+  `~/.config/bbrelay-toolchain/bbrelay.json` and printed the registration
+  hint naming all seven Hull products.
+- `hull-core --hull-toolchain add` downloaded
+  `https://github.com/yarilc/bbrelay/releases/download/v0.1.0/bbrelay-0.1.0.tar`,
+  verified its SHA-256, and installed `bbrelay` into
+  `/var/home/core/.local/share/hull-toolchains` inside the Apple Silicon
+  Podman Machine.
+- Inside a new `hull-core` (`aarch64`) session, `bbrelay init` created
+  `.bbrelay/` (format 1) and installed 30 role skill files across
+  `.agents/skills/`, `.claude/skills/`, `.rovodev/skills/`.
+- A live 5-role multi-harness smoke test (`antigravity-cli` coordinator,
+  `claude-code` planner, `opencode` runner, `claude-code` verifier, `pi`
+  archiver) completed a disposable scratch OpenSpec unit
+  (`bbrelay-comms-smoke`) end-to-end (`planner` -> `runner` -> `verifier` ->
+  `archiver` -> `archived`), monitored via `bbrelay status`.
+- Offline `bash tests/smoke-bbrelay.sh` ran in the `aarch64` session against
+  `/toolchains/bbrelay/bin/bbrelay` (`bbrelay 0.1.0`) and printed
+  `bbrelay smoke test passed (bbrelay 0.1.0).` (exit 0).
+- Remaining host follow-ups: macOS `--hull-toolchain restore` after recreating
+  the Podman Machine; native `x86_64` (Windows/WSL) `tests/smoke-bbrelay.sh`
+  and `release-smoke.json` confirmation for both architectures before tagging
+  `v0.1.0`; Windows PowerShell 5.1 / 7 `build.ps1`, `--hull-toolchain add`,
+  UNC test, and `--hull-toolchain restore`.
+
+## `add-bbrelay-toolchain` archive (2026-12-26)
 
 Verifier's `openspec-verify-change` re-check of `bbrelay-toolchain` at
 `8d0c93b` returned a clean `PASS` with 0 findings. The completed

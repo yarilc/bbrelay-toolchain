@@ -194,6 +194,29 @@ class BuildShTests(unittest.TestCase):
         self.assertEqual(checked.returncode, 0, checked.stderr)
         self.assertIn('Toolchain recipe bbrelay 0.1.0 passes the check.', checked.stdout)
 
+    def test_committed_recipe_builds_unchanged_and_passes_the_hull_core_check(self):
+        checkout = self.require_reference()
+        committed = ROOT / 'recipes' / 'bbrelay.json'
+        out_dir = self.work / 'committed-output'
+        result = self.build('--recipe-dir', str(out_dir), kit=ROOT, cwd=self.work)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        recipe_path = out_dir / 'bbrelay.json'
+        self.assertEqual(mode(out_dir), 0o700)
+        self.assertEqual(recipe_path.read_bytes(), committed.read_bytes())
+        check_cwd = self.work / 'committed-check-cwd'
+        check_home = self.work / 'committed-check-home'
+        check_cwd.mkdir(mode=0o700)
+        check_home.mkdir(mode=0o700)
+        env = {key: value for key, value in os.environ.items()
+               if not key.startswith(('HULL_', 'XDG_', 'BBRELAY_'))}
+        env['HOME'] = str(check_home)
+        checked = subprocess.run(
+            [sys.executable, '-I', str(checkout / 'setup' / 'toolchains.py'), 'check', str(recipe_path)],
+            cwd=str(check_cwd), env=env, capture_output=True, text=True,
+        )
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+        self.assertIn('Toolchain recipe bbrelay 0.1.0 passes the check.', checked.stdout)
+
     def test_no_register_hint_suppresses_paths_and_commands(self):
         result = self.build('--no-register-hint')
         self.assertEqual(result.returncode, 0, result.stderr)

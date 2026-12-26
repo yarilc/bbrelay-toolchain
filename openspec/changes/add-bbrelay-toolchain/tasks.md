@@ -10,9 +10,9 @@ Group 1 (task 1.3) needs the hull-core tag `kit-ref-8`, whose `.github/` copies 
 
 ## 2. Recipe and pin (`bbrelay-toolchain`)
 
-- [ ] 2.1 Verify the pin of bbrelay `v0.1.0` (design D6): download `bbrelay-0.1.0.tar` and `SHA256SUMS` from the release into `.scratch/bbrelay-pin/`, rebuild the archive with `tools/pack.py` from the tag in a disposable clone of `bbrelay` there, and write the admission record of design D5. Record the three in `docs/validation.md`, then remove the scratch directory. Verify against the scenario "First pin": both SHA-256 values are equal.
-- [ ] 2.2 Write `recipes/bbrelay.json` (design D2) as in "Recipe pins a bbrelay release" and "Recipe session settings", with the SHA-256 recorded in 2.1. Verify with `tests/test_recipes.py`, which checks every field, the URL against the version (scenario "URL and version disagree"), and that the SHA-256 equals the one in `docs/validation.md`.
-- [ ] 2.3 Add the hull-core recipe check to `tests/test_recipes.py`: discovery through `HULL_REFERENCE_DIR` or `../hull-core`, a skip without a checkout, and failure under `BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1`. Verify that `check` passes with the hull-core `main` checkout, and that the tests skip without a checkout and fail under the variable.
+- [x] 2.1 Verify the pin of bbrelay `v0.1.0` (design D6): download `bbrelay-0.1.0.tar` and `SHA256SUMS` from the release into `.scratch/bbrelay-pin/`, rebuild the archive with `tools/pack.py` from the tag in a disposable clone of `bbrelay` there, and write the admission record of design D5. Record the three in `docs/validation.md`, then remove the scratch directory. Verify against the scenario "First pin": both SHA-256 values are equal.
+- [x] 2.2 Write `recipes/bbrelay.json` (design D2) as in "Recipe pins a bbrelay release" and "Recipe session settings", with the SHA-256 recorded in 2.1. Verify with `tests/test_recipes.py`, which checks every field, the URL against the version (scenario "URL and version disagree"), and that the SHA-256 equals the one in `docs/validation.md`.
+- [x] 2.3 Add the hull-core recipe check to `tests/test_recipes.py`: discovery through `HULL_REFERENCE_DIR` or `../hull-core`, a skip without a checkout, and failure under `BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1`. Verify that `check` passes with the hull-core `main` checkout, and that the tests skip without a checkout and fail under the variable.
 
 ## 3. Build scripts (`bbrelay-toolchain`)
 

@@ -1,5 +1,36 @@
 # Validation record
 
+## `add-bbrelay-toolchain` pin verification and admission (2026-12-26)
+
+### Pin verification (task 2.1)
+
+- **Check time:** `2026-12-26T18:27:30Z`.
+- **Release:** `yarilc/bbrelay` `v0.1.0`, published at
+  `2026-12-26T18:24:20Z`; general availability, not a pre-release and not a
+  draft, and not withdrawn. The release assets
+  `https://github.com/yarilc/bbrelay/releases/download/v0.1.0/bbrelay-0.1.0.tar`
+  and
+  `https://github.com/yarilc/bbrelay/releases/download/v0.1.0/SHA256SUMS`
+  were both downloaded successfully.
+- **Changelog review:** the tag's `CHANGELOG.md` has the `## [0.1.0] -
+  2026-12-26` section with the initial release entries; reviewed.
+- **Admission (design D5):** the release is admitted. `v0.1.0` is before
+  `1.0.0`, so the 36-hour public-release condition does not apply; every
+  other condition of the upstream update admission policy holds. From
+  bbrelay `1.0.0` on, every condition applies, including the 36-hour wait.
+- **Matching hashes:** the downloaded archive, the `SHA256SUMS` line and the
+  archive rebuilt from tag `v0.1.0` (commit
+  `734ca4b822979191be5067db2893eff55899334d`) with `python3 -I tools/pack.py`
+  in a disposable clone are all the same SHA-256:
+
+```text
+53ba58e88bd5403e2b8a43812474dec9e0e84272fb858eca97ca94c35b5a7e1a  bbrelay-0.1.0.tar
+```
+
+The downloaded and rebuilt archives were also byte-identical, and
+`sha256sum -c SHA256SUMS` in the download directory reported
+`bbrelay-0.1.0.tar: OK`.
+
 ## `add-bbrelay-toolchain` Groups 1 and 3, part 1 (2026-12-26)
 
 ### Environment

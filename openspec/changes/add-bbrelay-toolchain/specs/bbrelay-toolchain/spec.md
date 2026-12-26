@@ -1,0 +1,115 @@
+# Spec Delta
+
+## Purpose
+
+Provides the schema 2 toolchain recipe that pins a bbrelay release and brings the `bbrelay` CLI and its role skills into the shared sandbox toolchain library of the Hull wrappers, with the pin verification record, the build scripts, the session smoke test, the operator documentation and the release files every kit carries.
+
+## ADDED Requirements
+
+### Requirement: Recipe pins a bbrelay release
+The kit SHALL commit one schema 2 recipe, `recipes/bbrelay.json`, named `bbrelay`, whose `version` is the pinned bbrelay version. Its only source SHALL be the HTTPS archive `https://github.com/yarilc/bbrelay/releases/download/v<version>/bbrelay-<version>.tar`, with its SHA-256 and `strip_components` set to `1`. The same recipe SHALL serve `x86_64` and `aarch64` sessions.
+
+#### Scenario: Recipe fields
+- **WHEN** a test inspects `recipes/bbrelay.json`
+- **THEN** it has schema 2, name `bbrelay`, a version, and exactly one source: the HTTPS archive URL for that version, a SHA-256 of 64 hexadecimal digits, and `strip_components` 1
+
+#### Scenario: URL and version disagree
+- **WHEN** the recipe's `version` is `0.2.0` and its URL still names `v0.1.0`
+- **THEN** the recipe test fails and names both versions
+
+### Requirement: Recipe session settings
+The recipe SHALL set:
+- `path` to `["bin"]`;
+- `check` to `["bbrelay", "--version"]`;
+- `default` to `true`;
+- `notes` naming the pinned bbrelay release;
+- no `env`, `state`, `registries` or `requires`.
+
+#### Scenario: Session with the toolchain registered
+- **WHEN** a new session of any Hull wrapper starts after `add` of the installed recipe
+- **THEN** `bbrelay` resolves to `/toolchains/bbrelay/bin/bbrelay`, and `bbrelay --version` prints the recipe's version
+
+### Requirement: Pin verification record
+Before the recipe pins a bbrelay release, `docs/validation.md` SHALL record the SHA-256 of the release asset as downloaded, the SHA-256 of the archive rebuilt with bbrelay's `tools/pack.py` from the tag, and the admission record of the update check. The two SHA-256 values and the recipe SHALL agree. For a bbrelay release before `1.0.0`, the admission record SHALL state that the 36-hour condition does not apply. From `1.0.0` on, every condition of the admission policy SHALL apply.
+
+#### Scenario: First pin
+- **WHEN** the recipe is written for bbrelay `0.1.0`
+- **THEN** `docs/validation.md` holds the downloaded and the rebuilt SHA-256, both equal to the recipe's, and the admission record
+
+#### Scenario: Release younger than 36 hours before 1.0.0
+- **WHEN** the pin moves to a bbrelay `0.x` release published 3 hours before the update check
+- **THEN** the release is admitted if every other condition holds, and the record states that the 36-hour condition does not apply before `1.0.0`
+
+#### Scenario: Release younger than 36 hours from 1.0.0
+- **WHEN** bbrelay `1.0.1` was published 3 hours before the update check
+- **THEN** the pin stays on the current release, and the record states when `1.0.1` can become a candidate
+
+### Requirement: Build installs the recipe outside the kit
+`build.sh` (Linux, standalone WSL2, macOS) and `build.ps1` (Windows PowerShell 5.1 and 7) SHALL check the committed recipe and copy it unchanged to a private directory outside the kit. The default is `${XDG_CONFIG_HOME:-$HOME/.config}/bbrelay-toolchain`, mode `0700`, on Unix, and `%LOCALAPPDATA%\bbrelay-toolchain` on Windows. Neither script SHALL download anything, call Podman or change a sandbox library.
+
+#### Scenario: Default build on Linux
+- **WHEN** an operator runs `./build.sh` from a kit release extracted under `~/kits/`
+- **THEN** `~/.config/bbrelay-toolchain/bbrelay.json` equals the committed recipe, the directory has mode `0700`, and no network access happens
+
+#### Scenario: Recipe directory inside the kit
+- **WHEN** an operator runs `./build.sh --recipe-dir` with a directory inside the kit
+- **THEN** the script exits nonzero and writes nothing
+
+#### Scenario: Malformed committed recipe
+- **WHEN** the committed recipe's URL does not match its version
+- **THEN** the script exits nonzero, names both versions, and writes nothing
+
+### Requirement: Windows recipe is read-only
+`build.ps1` SHALL leave the published recipe with the Windows read-only attribute before it reports success.
+
+#### Scenario: Recipe after a Windows build
+- **WHEN** `build.ps1` completes on Windows
+- **THEN** the published recipe has the read-only attribute and `--hull-toolchain add` accepts it under default DrvFS permissions
+
+### Requirement: Registration commands
+After a successful build, both scripts SHALL print the `--hull-toolchain add` command for the published recipe, and a note that `add` downloads the pinned archive from GitHub. They SHALL print nothing to register after a failure.
+
+#### Scenario: Printed command
+- **WHEN** `./build.sh` succeeds
+- **THEN** it prints a `--hull-toolchain add` command that names the published recipe
+
+### Requirement: Recipe passes the hull-core recipe check
+The kit tests SHALL run hull-core's recipe check on the committed recipe and on the recipe the build installs, using the checkout in `HULL_REFERENCE_DIR` or else the sibling `hull-core`. Without a checkout the tests SHALL skip with the reason. With `BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1` they SHALL fail instead.
+
+#### Scenario: Reference checkout available
+- **WHEN** the tests run with a hull-core checkout
+- **THEN** the recipe check passes on every recipe
+
+#### Scenario: Maintainer gate without a checkout
+- **WHEN** `BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1` is set and no hull-core checkout is found
+- **THEN** the recipe check tests fail, naming the missing checkout
+
+### Requirement: Session smoke test
+The kit SHALL provide `tests/smoke-bbrelay.sh` to run offline in a session with the toolchain registered. It SHALL check that `bbrelay` resolves inside `/toolchains/bbrelay/bin` and prints the recipe's version, run `bbrelay init` in a temporary workspace and check the installed role skills, take a unit through all five roles on a temporary board and Git repository, and remove its temporary files.
+
+#### Scenario: Smoke test in an offline session
+- **WHEN** a developer runs `bash tests/smoke-bbrelay.sh` in an offline session with `bbrelay` registered
+- **THEN** the role skills are installed, a unit goes from queued to archived, the script exits `0`, and no temporary file remains
+
+#### Scenario: Toolchain missing
+- **WHEN** the session has no `/toolchains/bbrelay`
+- **THEN** the script exits nonzero, naming the toolchain and pointing to `README.md`
+
+### Requirement: Operator documentation
+`README.md` SHALL describe:
+- installation from the kit's published release on every supported platform, and registration;
+- the pinned bbrelay version, and where its release and README are;
+- upgrade and rollback.
+
+It SHALL point to the bbrelay README for setting up a group and for the commands, rather than repeat them.
+
+#### Scenario: README names the pinned version
+- **WHEN** a test compares `README.md` with `recipes/bbrelay.json`
+- **THEN** the bbrelay version and release URL in the README equal the recipe's
+
+### Requirement: Kit release files
+The kit SHALL carry the release files that hull-core requires of every toolchain kit: `VERSION`, `CHANGELOG.md`, `release.json` listing `tests/smoke-bbrelay.sh`, `release-smoke.json`, and byte-identical copies of the shared `.github/` files at a `kit-ref-N` tag, checked by `tests/test_reference_copy.py`.
+
+#### Scenario: Reference copy check
+- **WHEN** `tests/test_reference_copy.py` runs
+- **THEN** every file under `.github/` matches the SHA-256 recorded for the pinned `kit-ref-N` tag

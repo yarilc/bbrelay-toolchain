@@ -16,14 +16,14 @@ Group 1 (task 1.3) needs the hull-core tag `kit-ref-8`, whose `.github/` copies 
 
 ## 3. Build scripts (`bbrelay-toolchain`)
 
-- [ ] 3.1 Write `build.sh` (design D3), following the structure of `openspec-toolchain`:
+- [x] 3.1 Write `build.sh` (design D3), following the structure of `openspec-toolchain`:
   - `--recipe-dir` and `--no-register-hint`;
   - the checks of the committed recipe;
   - refusal of root, of a recipe directory inside the kit, and of group- or world-writable ancestors;
   - a `0700` directory, an atomic copy, and the printed `add` command with the download note.
 
   Verify with `tests/test_build_sh.py` against the scenarios of "Build installs the recipe outside the kit" and "Registration commands", including no network access, a malformed recipe and no hint after a failure. Run the hull-core recipe check on the installed recipe.
-- [ ] 3.2 Write `build.ps1`:
+- [x] 3.2 Write `build.ps1`:
   - `-RecipeDir` and `-NoRegisterHint`;
   - Python found as `py -3` or `python`;
   - the same recipe checks;

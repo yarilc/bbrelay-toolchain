@@ -26,7 +26,7 @@ class ReadmeTests(unittest.TestCase):
 
     def test_pinned_bbrelay_version_and_url_match_recipe(self):
         self.assertEqual(RECIPE['name'], 'bbrelay')
-        self.assertEqual(RECIPE['version'], '0.1.0')
+        self.assertEqual(RECIPE['version'], VERSION)
         source_url = RECIPE['sources'][0]['url']
         self.assertEqual(source_url,
                          f'https://github.com/yarilc/bbrelay/releases/download/v{RECIPE["version"]}/'

@@ -1,6 +1,6 @@
 """Tests for tests/smoke-bbrelay.sh against a fake toolchain root.
 
-When the prepared bbrelay 0.1.0 release archive is available (in the sibling
+When a prepared bbrelay release archive is available (in the sibling
 bbrelay checkout's dist/, through BBRELAY_RELEASE_ARCHIVE, or in the pin
 scratch directory), the tests extract it into a private fake toolchain root
 and run the smoke test with the real CLI. In a standalone clone without that
@@ -318,7 +318,7 @@ class SmokeTests(unittest.TestCase):
         binary.chmod(0o755)
         result = self.run_smoke(BBRELAY_TOOLCHAIN_ROOT=str(custom), PATH=f'{binary.parent}:{SYSTEM_PATH}')
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('expected bbrelay 0.1.0', result.stderr)
+        self.assertIn(f'expected bbrelay {VERSION}', result.stderr)
         self.assertIn('bbrelay 9.9.9', result.stderr)
         self.assert_clean()
 

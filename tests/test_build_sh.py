@@ -14,7 +14,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRE_REFERENCE_ENV = 'BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE'
 WRAPPERS = ('hull-core', 'hull-amber', 'hull-cobalt', 'hull-jade', 'hull-opal', 'hull-quartz', 'hull-slate')
-VERSION = '0.1.0'
+VERSION = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
 SHA256 = 'a' * 64
 URL = f'https://github.com/yarilc/bbrelay/releases/download/v{VERSION}/bbrelay-{VERSION}.tar'
 
@@ -161,7 +161,7 @@ class BuildShTests(unittest.TestCase):
         self.assertEqual(mode(recipe_path), 0o644)
         self.assertEqual(recipe_path.read_bytes(), expected)
         self.assertEqual(sorted(path.name for path in out_dir.iterdir()), ['bbrelay.json'])
-        self.assertIn('Installed the bbrelay toolchain recipe (bbrelay 0.1.0).', result.stdout)
+        self.assertIn(f'Installed the bbrelay toolchain recipe (bbrelay {VERSION}).', result.stdout)
         self.assertIn(f'Recipe: {recipe_path}', result.stdout)
         self.assertIn(
             f'cd {shlex.quote(str(self.kit / "tests"))} && hull-core --hull-toolchain add {shlex.quote(str(recipe_path))}',
@@ -192,7 +192,7 @@ class BuildShTests(unittest.TestCase):
             text=True,
         )
         self.assertEqual(checked.returncode, 0, checked.stderr)
-        self.assertIn('Toolchain recipe bbrelay 0.1.0 passes the check.', checked.stdout)
+        self.assertIn(f'Toolchain recipe bbrelay {VERSION} passes the check.', checked.stdout)
 
     def test_committed_recipe_builds_unchanged_and_passes_the_hull_core_check(self):
         checkout = self.require_reference()
@@ -215,13 +215,13 @@ class BuildShTests(unittest.TestCase):
             cwd=str(check_cwd), env=env, capture_output=True, text=True,
         )
         self.assertEqual(checked.returncode, 0, checked.stderr)
-        self.assertIn('Toolchain recipe bbrelay 0.1.0 passes the check.', checked.stdout)
+        self.assertIn(f'Toolchain recipe bbrelay {VERSION} passes the check.', checked.stdout)
 
     def test_no_register_hint_suppresses_paths_and_commands(self):
         result = self.build('--no-register-hint')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.home / '.config' / 'bbrelay-toolchain' / 'bbrelay.json').read_bytes(), recipe_bytes())
-        self.assertIn('Installed the bbrelay toolchain recipe (bbrelay 0.1.0).', result.stdout)
+        self.assertIn(f'Installed the bbrelay toolchain recipe (bbrelay {VERSION}).', result.stdout)
         self.assertNotIn('--hull-toolchain add', result.stdout)
         self.assertNotIn('Recipe:', result.stdout)
         self.assertNotIn('downloads the pinned archive', result.stdout)
@@ -281,9 +281,9 @@ class BuildShTests(unittest.TestCase):
         cases = [
             ('not-json', b'{not json', 'cannot read'),
             ('url-version', recipe_bytes(recipe_object(
-                version='0.2.0',
+                version='9.9.9',
                 sources=[{
-                    'url': 'https://github.com/yarilc/bbrelay/releases/download/v0.1.0/bbrelay-0.1.0.tar',
+                    'url': f'https://github.com/yarilc/bbrelay/releases/download/v{VERSION}/bbrelay-{VERSION}.tar',
                     'sha256': SHA256,
                     'strip_components': 1,
                 }],
@@ -297,7 +297,7 @@ class BuildShTests(unittest.TestCase):
                 'url': f'https://example.invalid/releases/download/v{VERSION}/bbrelay-{VERSION}.tar',
                 'sha256': SHA256,
                 'strip_components': 1,
-            }])), 'URL for version 0.1.0'),
+            }])), f'URL for version {VERSION}'),
         ]
         for name, data, message in cases:
             with self.subTest(case=name):
@@ -306,8 +306,8 @@ class BuildShTests(unittest.TestCase):
                 result = self.build('--recipe-dir', str(target))
                 self.assert_refused(result, message, target)
                 if name == 'url-version':
-                    self.assertIn('0.2.0', result.stderr)
-                    self.assertIn('0.1.0', result.stderr)
+                    self.assertIn('9.9.9', result.stderr)
+                    self.assertIn(VERSION, result.stderr)
                 if name == 'bad-sha':
                     self.assertIn('SHA-256', result.stderr)
 
@@ -363,7 +363,7 @@ class BuildShTests(unittest.TestCase):
     def test_kit_directly_under_home_without_tests_is_refused(self):
         fake_home = self.work / 'fake-home'
         fake_home.mkdir(mode=0o700)
-        kit = fake_home / 'bbrelay-toolchain-v0.1.0'
+        kit = fake_home / f'bbrelay-toolchain-v{VERSION}'
         (kit / 'recipes').mkdir(parents=True)
         shutil.copy2(ROOT / 'build.sh', kit / 'build.sh')
         (kit / 'recipes' / 'bbrelay.json').write_bytes(recipe_bytes())

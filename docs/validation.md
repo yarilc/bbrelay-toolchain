@@ -1,5 +1,69 @@
 # Validation record
 
+## Release v0.2.0 preparation (2026-12-27)
+
+Environment: Linux `aarch64`, host Python 3.11.2; private 0700 temporary
+directories; PowerShell offline in cached `localhost/powershell:1.1.0`
+(PowerShell 7.6.11, PSScriptAnalyzer 1.25.0) with `--network=none
+--pull=never --user 1000:1000`, a read-only checkout and a writable `/work`
+tmpfs.
+
+| Check | Result |
+| --- | --- |
+| Independent pin verification | Pass: downloaded `bbrelay-0.2.0.tar` and `SHA256SUMS`; `sha256sum -c SHA256SUMS` reported `bbrelay-0.2.0.tar: OK`; rebuilt the archive from tag `v0.2.0` (commit `31f6a4f8dec2db6aad5c0b661a917a6146e9a49b`) with `python3 -I -B tools/pack.py`; `cmp` exited 0 and the SHA-256 was `e170831e661fe20a7693348f937d79177986030e17174522103a10bede2722f3`. |
+| Full unit suite with the real archive: `TMPDIR=... BBRELAY_TOOLCHAIN_TEST_TMPDIR=... HULL_TEST_TMPDIR=... HULL_REFERENCE_DIR=<hull-core> BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1 BBRELAY_RELEASE_ARCHIVE=<downloaded bbrelay-0.2.0.tar> python3 -I -B -m unittest discover -s tests -v` | Pass: `Ran 42 tests in 4.228s`, `OK`, 0 skips (exit 0). |
+| `tests/build_ps1_tests.ps1` and PSScriptAnalyzer 1.25.0 offline in `localhost/powershell:1.1.0` | Pass: `Passed: 12, failed: 0, skipped: 1` (Windows-only UNC case), exit 0; `PSScriptAnalyzer 1.25.0`, `PSScriptAnalyzer clean`, exit 0. |
+| `bash ../hull-core/tools/shellcheck.sh .` | Pass (exit 0; pinned ShellCheck image pulled with the `linux/amd64` platform warning only). |
+| `python3 -I -B .github/scripts/package_kit.py --check-version` | Pass: `bbrelay-toolchain 0.2.0` (exit 0). |
+| `python3 -I -B .github/scripts/package_kit.py --check-tag v0.2.0` | Pass: `bbrelay-toolchain v0.2.0` (exit 0). |
+| `python3 -I -B .github/scripts/package_kit.py --report-smoke` | Exit 0: `note: release-smoke.json does not confirm v0.2.0: x86_64: no run recorded | aarch64: no run recorded`. |
+| `python3 -I -B .github/scripts/package_kit.py --extract-notes 0.2.0` | Pass: printed the `0.2.0` section body with no `## ` heading (exit 0). |
+| Packaging dry run: `python3 -I -B .github/scripts/package_kit.py --tag v0.2.0 --output-dir <private tmp>` and `sha256sum -c SHA256SUMS` | Pass: `Packaged bbrelay-toolchain-v0.2.0.tar.gz and bbrelay-toolchain-v0.2.0.zip (7 files)`; both `OK`. `SHA256SUMS`: `e23fd176b8ca7fd36bcded6117a3da82b266e860b325de64b8e5b7fffd0769d9  bbrelay-toolchain-v0.2.0.tar.gz` and `60adcea81b6778caf14b8b8f19f6f3b8cfc8303b10a0434b14ccbe767cffe30c  bbrelay-toolchain-v0.2.0.zip` (11545 and 36615 bytes). |
+| `python3 -I -B ../hull-core/tools/update-check.py inventory` | Pass: `bbrelay (kits): version=0.2.0`; `Inventory gaps: None.`; `Copies that differ: None.` (exit 0). |
+| `python3 -I -B ../hull-core/tools/update-check.py check --input bbrelay` | Pass: version `0.2.0`, keep, no newer release, no gaps and no differing copies (exit 0). |
+| `git diff --check main` | Pass (exit 0). |
+| `python3 -I -B .github/scripts/privacy.py staged` and `python3 -I -B .github/scripts/privacy.py check --ref refs/heads/update-bbrelay-to-0-2-0` | Pass (exit 0). |
+
+Real `x86_64` and `aarch64` operator smoke runs recorded in
+`release-smoke.json` remain pending before tagging `v0.2.0`.
+
+## Release v0.2.0 pin verification and admission (2026-12-27)
+
+- **Release:** `bbrelay` `v0.2.0`, published at `2026-12-26T23:54:52Z`;
+  final release, not draft or pre-release, not withdrawn, no younger fix.
+- **Changelog review:** release notes reviewed (board-wide `bbrelay log`,
+  `bbrelay log --follow`/`-f`, `.github/scripts/privacy.py`,
+  `tools/pack.py --check-tag`/`--extract-notes`, CI and release workflows,
+  and `README.md` verification guidance): no breaking changes
+  (`BOARD_FORMAT = 1` unchanged), no new network endpoints, Python 3.9+
+  unchanged, MIT license unchanged, no advisories.
+- **Admission (design D5):** admitted under the bounded
+  `wait_exempt_below: "1.0.0"` exemption: the 36-hour public-release wait
+  does not apply before `1.0.0`, the exemption ends at `1.0.0`, and every
+  other condition of the upstream update admission policy holds.
+- **Independent verification:** the downloaded GitHub Release
+  `bbrelay-0.2.0.tar`, its `SHA256SUMS` line, and the archive rebuilt from
+  tag `v0.2.0` (commit `31f6a4f8dec2db6aad5c0b661a917a6146e9a49b`) with
+  `python3 -I -B tools/pack.py` are byte-identical with the single SHA-256
+  (`sha256sum -c SHA256SUMS` reported `bbrelay-0.2.0.tar: OK`):
+
+```text
+e170831e661fe20a7693348f937d79177986030e17174522103a10bede2722f3  bbrelay-0.2.0.tar
+```
+
+## Release v0.1.0 publication (2026-12-27)
+
+| Check | Result |
+| --- | --- |
+| Hosted CI run `52024728225` on `79632f1` (`main`) | `completed` / `success`. |
+| Annotated tag `v0.1.0` (`4bbbd9c4` -> `79632f1`) | Created and pushed. |
+| Hosted `Release` workflow run `52028536697` | `completed` / `success`; `verify / verify` and `release` succeeded. |
+| Published GitHub Release `bbrelay-toolchain v0.1.0` (`2026-12-27T00:01:44Z`) | Non-draft, non-prerelease. |
+| `bbrelay-toolchain-v0.1.0.tar.gz` (11435 bytes) | SHA-256 `c67b2bf4f2b6cae670c5ba23979635788c0622725668f17cbcaf36fd3a446033`. |
+| `bbrelay-toolchain-v0.1.0.zip` (36250 bytes) | SHA-256 `096a767aea4ffbef1181d8f24144bfc974e1643e0104cdd705d3187cd9dcb090`. |
+| `SHA256SUMS` (193 bytes) | SHA-256 `414b649b492e471f41f52d33b0526174222c522e0e5f52c2a64852be3a3bd95e`. |
+| Build provenance attestation (`https://slsa.dev/provenance/v1`) | Verified across all 3 subjects. |
+
 ## macOS Apple Silicon operator validation (2026-12-26)
 
 The operator validated published `bbrelay-toolchain` `main` `07c6359`

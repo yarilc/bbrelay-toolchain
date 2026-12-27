@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
+### Changed
+
+- Pin `bbrelay` to the `0.2.0` release archive (`bbrelay-0.2.0.tar`, SHA-256
+  `e170831e661fe20a7693348f937d79177986030e17174522103a10bede2722f3`),
+  adding board-wide `bbrelay log`, `bbrelay log --follow` (`-f`), and
+  bbrelay's own CI and release verification.
+- Updated the release instructions in `README.md` for `0.2.0`.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

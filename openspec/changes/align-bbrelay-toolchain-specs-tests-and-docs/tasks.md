@@ -35,7 +35,7 @@ Remove the directory, and every disposable clone, once the results are recorded.
 
 ## 3. Behavior that the spec now states
 
-- [ ] 3.1 Check that the existing tests cover each new or modified requirement, and record the mapping in the validation record of task 4.9:
+- [x] 3.1 Check that the existing tests cover each new or modified requirement, and record the mapping in the validation record of task 4.9:
   - "Build stops for a kit outside a subdirectory": `test_kit_directly_under_home_without_tests_is_refused` and `test_kit_below_a_subdirectory_registers_from_the_kit`, and the PowerShell cases "A kit directly under home without tests is refused before writing" and "A kit below a subdirectory registers from the kit".
   - "Build refuses untrusted locations": `test_root_is_refused_before_writing` and `test_group_or_world_writable_ancestor_is_refused`, and the Windows-only PowerShell case "UNC recipe directory is refused on Windows".
   - "Registration commands": `test_no_register_hint_suppresses_paths_and_commands` and the PowerShell case "python is used without py and -NoRegisterHint suppresses commands".
@@ -45,25 +45,25 @@ Remove the directory, and every disposable clone, once the results are recorded.
 
 ## 4. Integration checks and validation record
 
-- [ ] 4.1 Run the full suite. Verify `OK`, 0 skips and `Ran 43 tests`: the 42 of `main` plus the test of task 1.2.
-- [ ] 4.2 Run `tests/build_ps1_tests.ps1` offline in `localhost/powershell:1.1.0`, as hull-core `tools/powershell.sh` runs it, and PSScriptAnalyzer 1.25.0 at warning level. Verify `Passed: 12, failed: 0, skipped: 1`, where the skip is the Windows-only UNC case, and no PSScriptAnalyzer findings.
-- [ ] 4.3 Run `.github/scripts/package_kit.py`:
+- [x] 4.1 Run the full suite. Verify `OK`, 0 skips and `Ran 43 tests`: the 42 of `main` plus the test of task 1.2.
+- [x] 4.2 Run `tests/build_ps1_tests.ps1` offline in `localhost/powershell:1.1.0`, as hull-core `tools/powershell.sh` runs it, and PSScriptAnalyzer 1.25.0 at warning level. Verify `Passed: 12, failed: 0, skipped: 1`, where the skip is the Windows-only UNC case, and no PSScriptAnalyzer findings.
+- [x] 4.3 Run `.github/scripts/package_kit.py`:
   - `--check-version`, which must print `bbrelay-toolchain 0.2.0`;
   - `--check-tag v0.2.0`, which must print `bbrelay-toolchain v0.2.0`;
   - `--extract-notes 0.2.0`, which must print the unchanged `0.2.0` body;
   - the dry run `--tag v0.2.0 --output-dir <private>`, followed by `sha256sum -c SHA256SUMS`.
 
   Verify both archives `OK`. Their digests differ from the published assets because `README.md` and `CHANGELOG.md` changed: record them as dry-run digests, not as release digests.
-- [ ] 4.4 Run `python3 -I tools/update-check.py inventory` from hull-core. Verify that it reports `bbrelay (kits): version=0.2.0`, with no inventory gaps and no differing copies.
-- [ ] 4.5 Run the pinned ShellCheck image on the tracked shell scripts if `podman image exists` finds it. Otherwise, record it as unavailable, with that reason, and note that no shell script changed.
-- [ ] 4.6 Check the Markdown:
+- [x] 4.4 Run `python3 -I tools/update-check.py inventory` from hull-core. Verify that it reports `bbrelay (kits): version=0.2.0`, with no inventory gaps and no differing copies.
+- [x] 4.5 Run the pinned ShellCheck image on the tracked shell scripts if `podman image exists` finds it. Otherwise, record it as unavailable, with that reason, and note that no shell script changed.
+- [x] 4.6 Check the Markdown:
   - Run `git diff --check main`.
   - Check the relative links, anchors and GFM table cell counts of `README.md`, `CHANGELOG.md`, `AGENTS.md` and `docs/validation.md`.
   - Escape the unescaped `|` in the code spans of the two `--report-smoke` rows of design D6 as `\|`.
 
   Verify that the table check then reports no row with the wrong number of cells.
-- [ ] 4.7 Verify the scope: `git diff --exit-code main -- VERSION recipes/ release.json release-smoke.json .github/ build.sh build.ps1 tests/test_recipes.py tests/test_smoke.py tests/test_release.py tests/test_reference_copy.py tests/build_ps1_tests.ps1 tests/smoke-bbrelay.sh` must exit 0. `git diff main -- CHANGELOG.md` must leave `## [0.2.0]` unchanged.
-- [ ] 4.8 Run `openspec validate align-bbrelay-toolchain-specs-tests-and-docs --strict` and `openspec validate --all --strict`. Verify 0 errors and 0 warnings.
+- [x] 4.7 Verify the scope: `git diff --exit-code main -- VERSION recipes/ release.json release-smoke.json .github/ build.sh build.ps1 tests/test_recipes.py tests/test_smoke.py tests/test_release.py tests/test_reference_copy.py tests/build_ps1_tests.ps1 tests/smoke-bbrelay.sh` must exit 0. `git diff main -- CHANGELOG.md` must leave `## [0.2.0]` unchanged.
+- [x] 4.8 Run `openspec validate align-bbrelay-toolchain-specs-tests-and-docs --strict` and `openspec validate --all --strict`. Verify 0 errors and 0 warnings.
 - [ ] 4.9 Add the section `## align-bbrelay-toolchain-specs-tests-and-docs (<date>)` at the top of `docs/validation.md`. List the environment first:
   - Linux `aarch64` with Python 3.11.2;
   - the private temporary directory of design D7;

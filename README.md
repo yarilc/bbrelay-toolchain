@@ -53,6 +53,11 @@ yet. Each release publishes `bbrelay-toolchain-v0.2.0.tar.gz` and
 attestation for each archive. The archive holds the operator files; tests,
 planning files and CI configuration stay in the repository.
 
+The kit has its own release version, independent of the bbrelay version that
+the recipe pins: a kit release can change the kit alone and keep the same
+bbrelay pin. The archive names and paths below carry the kit version, and
+"What a session gets" names the pinned bbrelay release.
+
 Before you run the archive's files, verify both:
 - **Checksum:** detects a damaged or incomplete download.
 - **Attestation:** `gh attestation verify` checks, with the
@@ -225,13 +230,17 @@ setting up a group, role skills and commands, follow the
   boards are transient and are never upgraded. Remove `.bbrelay/` and run
   `bbrelay init`; the sessions join the new board again, and the coordinator
   queues the open units again. Keep the previous kit directory until you no
-  longer need to roll back.
-- **Roll back:** build and register the previous kit release, or run
-  `--hull-toolchain add` with its previously generated recipe. Run `add`
-  **between units, with no assignment open**. Running sessions receive the
-  previous CLI live; their next `bbrelay` command refuses the current board.
-  Remove `.bbrelay/` and run `bbrelay init`; the sessions join the new board
-  again, and the coordinator queues the open units again.
+  longer need to roll back: rolling back builds from it.
+- **Roll back:** run `./build.sh` or `.\build.ps1` again from the previous
+  kit release directory, then run the `--hull-toolchain add` command it
+  prints. Every kit release writes `bbrelay.json` to the same default recipe
+  directory, so the upgrade's build replaced the previous recipe there.
+  Register an earlier recipe directly only if its build wrote it to another
+  directory with `--recipe-dir` or `-RecipeDir`, or you kept a copy of it.
+  Run `add` **between units, with no assignment open**. Running sessions
+  receive the previous CLI live; their next `bbrelay` command refuses the
+  current board. Remove `.bbrelay/` and run `bbrelay init`; the sessions join
+  the new board again, and the coordinator queues the open units again.
 
 The bbrelay README's upgrade section has the operator steps; this kit only
 changes which bbrelay version the toolchain provides.

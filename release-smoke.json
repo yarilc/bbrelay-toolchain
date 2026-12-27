@@ -1,4 +1,15 @@
 {
   "version": "0.2.0",
-  "runs": []
+  "runs": [
+    {
+      "arch": "aarch64",
+      "commit": "85547d37658466c929554dc6e12287bdbe2a0f31",
+      "date": "2026-12-27",
+      "operator": "yarilc",
+      "host": "Apple Silicon macOS, Podman Machine",
+      "tests": {
+        "tests/smoke-bbrelay.sh": "pass"
+      }
+    }
+  ]
 }

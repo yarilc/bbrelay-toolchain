@@ -1,5 +1,61 @@
 # Validation record
 
+## align-bbrelay-toolchain-specs-tests-and-docs (2026-12-27)
+
+Environment: Linux `aarch64`, host Python 3.11.2; unit tests used a private
+`0700` directory under the workspace `.scratch/<topic>/` with `TMPDIR`,
+`BBRELAY_TOOLCHAIN_TEST_TMPDIR` and `HULL_TEST_TMPDIR` pointing at it;
+`HULL_REFERENCE_DIR=<hull-core>` with `BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1`;
+PowerShell checks ran offline in `localhost/powershell:1.1.0` with
+`--network=none --pull=never --user 1000:1000`, a read-only checkout and a
+`/work` tmpfs.
+
+| Check | Result |
+| --- | --- |
+| Task 1.1 red: kit-only release simulation (kit `0.2.1`, recipe pin `bbrelay` `0.2.0`) on a clone of `main` | Failed as expected: `Ran 42 tests in 3.202s`, `FAILED (failures=2)` — `test_readme.ReadmeTests.test_pinned_bbrelay_version_and_url_match_recipe` (`'0.2.0' != '0.2.1'`) and `test_build_sh.BuildShTests.test_committed_recipe_builds_unchanged_and_passes_the_hull_core_check` (`Toolchain recipe bbrelay 0.2.1` not found in `Toolchain recipe bbrelay 0.2.0`); `package_kit.py --check-version` printed `bbrelay-toolchain 0.2.1` (exit 0). |
+| Task 1.2 red: `tests.test_readme` with new helpers and tests on the `main` README | Failed as expected: `Ran 7 tests in 0.002s`, only `test_kit_release_version_is_independent_of_the_bbrelay_pin` failed on the missing sentence `independent of the bbrelay version that the recipe pins`; the other 6 tests passed. |
+| Task 1.3: `tests.test_readme` after the `### Releases` paragraph | Passed: `Ran 7 tests in 0.000s`, `OK`, exit 0. |
+| Task 1.4: `tests.test_build_sh` with `BBRELAY_VERSION` from `recipes/bbrelay.json` | Passed: `Ran 16 tests in 0.955s`, `OK`, exit 0; `grep -n '\bVERSION\b' tests/test_build_sh.py` showed only its definition and the kit directory name `bbrelay-toolchain-v{VERSION}`. |
+| Task 1.5: `tests.test_release` and `CHANGELOG.md` scope | Passed: `Ran 3 tests in 0.006s`, `OK`; `git diff main -- CHANGELOG.md` added lines under `## [Unreleased]` only. |
+| Task 1.6 green: kit-only release simulation on a clone of the branch | Passed: `Ran 43 tests in 3.250s`, `OK`, 0 skips; `package_kit.py --check-version` printed `bbrelay-toolchain 0.2.1` (exit 0); both disposable clones removed. |
+| Task 2.1 red: rollback wording assertions | Failed as expected: `Ran 7 tests in 0.003s`, only `test_upgrade_and_rollback_start_from_a_new_board` failed on missing `from the previous kit release directory`. |
+| Task 2.2: README rollback bullet and `tests.test_readme` | Passed: `Ran 7 tests in 0.001s`, `OK`; the rollback bullet no longer says `previously generated recipe` and holds the four new phrases (`rollback_bullet_updated=yes`). |
+| Task 2.3: `CHANGELOG.md` second `### Fixed` entry and `tests.test_release` | Passed: `Ran 3 tests in 0.005s`, `OK`. |
+| Task 3.1: requirement-to-test mapping and unchanged scripts | Passed: all named Bash tests exist and `tests.test_build_sh` ran `16 tests in 0.958s`, `OK`; all four named PowerShell cases exist in `tests/build_ps1_tests.ps1`; `git diff --exit-code main -- build.sh build.ps1` exit 0. Mapping below. |
+| Task 4.1: `python3 -I -B -m unittest discover -s tests -v` on the host | Passed: `Ran 43 tests in 3.973s`, `OK`, 0 skips, exit 0. |
+| Task 4.2: `tests/build_ps1_tests.ps1` and PSScriptAnalyzer 1.25.0 offline in `localhost/powershell:1.1.0` | Passed: `Passed: 12, failed: 0, skipped: 1` (skip is the Windows-only UNC case), exit 0; `HULL_POWERSHELL_IMAGE=localhost/powershell:1.1.0 bash ../hull-core/tools/powershell.sh .` exit 0 with no PSScriptAnalyzer findings; PSScriptAnalyzer version `1.25.0`. |
+| Task 4.3: `package_kit.py --check-version`, `--check-tag v0.2.0`, `--extract-notes 0.2.0`, dry run `--tag v0.2.0 --output-dir <private>` | Passed: `bbrelay-toolchain 0.2.0`; `bbrelay-toolchain v0.2.0`; `0.2.0` notes body starts `### Changed` with no `## ` heading; dry run `Packaged bbrelay-toolchain-v0.2.0.tar.gz and bbrelay-toolchain-v0.2.0.zip (7 files)` and `sha256sum -c SHA256SUMS` reported both `OK`. Dry-run digests (not release digests; README and CHANGELOG changed): `812e0a06449947dfd981b829c4c339e462609ff94487fa83610ebe3669d06822  bbrelay-toolchain-v0.2.0.tar.gz` (11855 bytes) and `a107debeb792523dc2b9c9d1803cf1ace76b243b2ebdce19d1b138ca415ef14d  bbrelay-toolchain-v0.2.0.zip` (37640 bytes). |
+| Task 4.4: `python3 -I tools/update-check.py inventory` from hull-core | Passed: `bbrelay (kits): version=0.2.0`, exit 0; `Inventory gaps` and `Copies that differ` empty. |
+| Task 4.5: ShellCheck on tracked shell scripts | Unavailable: pinned ShellCheck image `docker.io/koalaman/shellcheck@sha256:f619045892a01fc24fca1f0e496db18fc4f8db6f71bd691d3042ad33bfac6514` absent (`podman image exists` exit 1); no shell script changed (`git diff --name-only main -- '*.sh'` empty). |
+| Task 4.6: `git diff --check main`, Markdown links/anchors/GFM table cells, pipe escape | Passed: `git diff --check main` exit 0; escaped the two unescaped pipes in the historical `--report-smoke` code spans (`docs/validation.md` lines 34 and 235) with a backslash; Markdown check of `README.md`, `CHANGELOG.md`, `AGENTS.md` and `docs/validation.md`: `checked 4 files; problems 0`. |
+| Task 4.7: scope check | Passed: `git diff --exit-code main -- VERSION recipes/ release.json release-smoke.json .github/ build.sh build.ps1 tests/test_recipes.py tests/test_smoke.py tests/test_release.py tests/test_reference_copy.py tests/build_ps1_tests.ps1 tests/smoke-bbrelay.sh` exit 0; `git diff main -- CHANGELOG.md` leaves `## [0.2.0]` unchanged. |
+| Task 4.8: `openspec validate align-bbrelay-toolchain-specs-tests-and-docs --strict` and `openspec validate --all --strict` | Passed: change valid; `Totals: 2 passed, 0 failed (2 items)`; 0 errors, 0 warnings. |
+| Task 4.10: `python3 -I .github/scripts/privacy.py staged` before each commit and `python3 -I .github/scripts/privacy.py check --ref refs/heads/align-bbrelay-toolchain-specs-tests-and-docs` | Passed: staged checks exit 0 before each commit; the ref check exited 0 on change commit `0828cf17012619874b59bc6a39074e478e0c854e` and on the final record commit. |
+| markdownlint | Unavailable: markdownlint is not installed in this session; replaced by the Markdown link, anchor and GFM table-cell check of task 4.6, which reported 0 problems. |
+| Live Hull session smoke test (`tests/smoke-bbrelay.sh`) | Unavailable: no live Hull session with the toolchain registered is available in this session; `recipes/bbrelay.json` and `tests/smoke-bbrelay.sh` did not change. |
+
+**Requirement-to-test mapping (task 3.1).**
+
+- **Build stops for a kit outside a subdirectory:** Bash tests
+  `test_kit_directly_under_home_without_tests_is_refused` and
+  `test_kit_below_a_subdirectory_registers_from_the_kit`; PowerShell cases
+  "A kit directly under home without tests is refused before writing" and
+  "A kit below a subdirectory registers from the kit".
+- **Build refuses untrusted locations:** Bash tests
+  `test_root_is_refused_before_writing` and
+  `test_group_or_world_writable_ancestor_is_refused`; Windows-only PowerShell
+  case "UNC recipe directory is refused on Windows".
+- **Registration commands:** Bash test
+  `test_no_register_hint_suppresses_paths_and_commands`; PowerShell case
+  "python is used without py and -NoRegisterHint suppresses commands".
+- **README separates the kit and bbrelay versions**, **Rollback builds the
+  previous kit release** and **Kit release files:** the tests of groups 1 and
+  2 (`test_kit_release_version_is_independent_of_the_bbrelay_pin`,
+  `test_upgrade_and_rollback_start_from_a_new_board`,
+  `test_archive_names_and_download_paths_match_version`,
+  `test_pinned_bbrelay_version_and_url_match_recipe`) and the kit-only release
+  simulation of task 1.6.
+
 ## Release v0.2.0 publication (2026-12-27)
 
 | Check | Result |

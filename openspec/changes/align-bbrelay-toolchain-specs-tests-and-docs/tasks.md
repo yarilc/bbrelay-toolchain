@@ -64,7 +64,7 @@ Remove the directory, and every disposable clone, once the results are recorded.
   Verify that the table check then reports no row with the wrong number of cells.
 - [x] 4.7 Verify the scope: `git diff --exit-code main -- VERSION recipes/ release.json release-smoke.json .github/ build.sh build.ps1 tests/test_recipes.py tests/test_smoke.py tests/test_release.py tests/test_reference_copy.py tests/build_ps1_tests.ps1 tests/smoke-bbrelay.sh` must exit 0. `git diff main -- CHANGELOG.md` must leave `## [0.2.0]` unchanged.
 - [x] 4.8 Run `openspec validate align-bbrelay-toolchain-specs-tests-and-docs --strict` and `openspec validate --all --strict`. Verify 0 errors and 0 warnings.
-- [ ] 4.9 Add the section `## align-bbrelay-toolchain-specs-tests-and-docs (<date>)` at the top of `docs/validation.md`. List the environment first:
+- [x] 4.9 Add the section `## align-bbrelay-toolchain-specs-tests-and-docs (<date>)` at the top of `docs/validation.md`. List the environment first:
   - Linux `aarch64` with Python 3.11.2;
   - the private temporary directory of design D7;
   - `localhost/powershell:1.1.0` offline;
@@ -76,7 +76,7 @@ Remove the directory, and every disposable clone, once the results are recorded.
   - unavailable: ShellCheck, unless task 4.5 ran it; markdownlint, which is not installed and is replaced by the check of task 4.6; and the live Hull session smoke test, because no session is available and neither the recipe nor the smoke script changed.
 
   Name no workstation path or AI model. Verify with `git diff --check main` and the table check of task 4.6.
-- [ ] 4.10 Commit the change, then run `python3 -I .github/scripts/privacy.py check --ref refs/heads/align-bbrelay-toolchain-specs-tests-and-docs`. Verify that it passes, record the result in the row of task 4.9, and commit the record. Run the check again on the final commit and verify that it still passes. Remove the scratch directory of this change.
+- [x] 4.10 Commit the change, then run `python3 -I .github/scripts/privacy.py check --ref refs/heads/align-bbrelay-toolchain-specs-tests-and-docs`. Verify that it passes, record the result in the row of task 4.9, and commit the record. Run the check again on the final commit and verify that it still passes. Remove the scratch directory of this change.
 
 ## Workflow follow-up
 

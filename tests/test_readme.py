@@ -12,31 +12,60 @@ RECIPE = json.loads((ROOT / 'recipes' / 'bbrelay.json').read_text(encoding='utf-
 KIT = 'bbrelay-toolchain'
 
 
+def kit_release_problems(readme, version):
+    problems = []
+    for suffix in ('tar.gz', 'zip'):
+        archive = f'{KIT}-v{version}.{suffix}'
+        if archive not in readme:
+            problems.append(f'missing archive {archive}')
+        url = f'https://github.com/yarilc/{KIT}/releases/download/v{version}/{archive}'
+        if url not in readme:
+            problems.append(f'missing download URL {url}')
+    archive_versions = set(re.findall(rf'{KIT}-v(\d+\.\d+\.\d+)\.(?:tar\.gz|zip)', readme))
+    if archive_versions != {version}:
+        problems.append(f'kit archive versions {sorted(archive_versions)} != {version}')
+    download_versions = set(re.findall(rf'/{KIT}/releases/download/v(\d+\.\d+\.\d+)/', readme))
+    if download_versions != {version}:
+        problems.append(f'kit download versions {sorted(download_versions)} != {version}')
+    return problems
+
+
+def bbrelay_pin_problems(readme, recipe):
+    version = recipe['version']
+    source_url = recipe['sources'][0]['url']
+    required = [
+        f'`{version}`',
+        f'`bbrelay {version}`',
+        f'bbrelay-{version}.tar',
+        f'https://github.com/yarilc/bbrelay/releases/tag/v{version}',
+        source_url,
+        recipe['sources'][0]['sha256'],
+        'https://github.com/yarilc/bbrelay#readme',
+    ]
+    return [text for text in required if text not in readme]
+
+
 class ReadmeTests(unittest.TestCase):
     def test_archive_names_and_download_paths_match_version(self):
-        for suffix in ('tar.gz', 'zip'):
-            archive = f'{KIT}-v{VERSION}.{suffix}'
-            self.assertIn(archive, README)
-            self.assertIn(f'https://github.com/yarilc/{KIT}/releases/download/v{VERSION}/{archive}', README)
-        archive_versions = set(re.findall(rf'{KIT}-v(\d+\.\d+\.\d+)\.(?:tar\.gz|zip)', README))
-        self.assertEqual(archive_versions, {VERSION})
-        download_versions = set(re.findall(rf'/{KIT}/releases/download/v(\d+\.\d+\.\d+)/', README))
-        self.assertEqual(download_versions, {VERSION})
-        self.assertIn(f'{KIT}-v{VERSION}.tar.gz', (ROOT / 'README.md').read_text(encoding='utf-8'))
+        self.assertEqual(kit_release_problems(README, VERSION), [])
 
     def test_pinned_bbrelay_version_and_url_match_recipe(self):
         self.assertEqual(RECIPE['name'], 'bbrelay')
-        self.assertEqual(RECIPE['version'], VERSION)
         source_url = RECIPE['sources'][0]['url']
         self.assertEqual(source_url,
                          f'https://github.com/yarilc/bbrelay/releases/download/v{RECIPE["version"]}/'
                          f'bbrelay-{RECIPE["version"]}.tar')
-        self.assertIn(RECIPE['version'], README)
-        self.assertIn(f'bbrelay-{RECIPE["version"]}.tar', README)
-        self.assertIn(f'https://github.com/yarilc/bbrelay/releases/tag/v{RECIPE["version"]}', README)
-        self.assertIn(source_url, README)
-        self.assertIn(RECIPE['sources'][0]['sha256'], README)
-        self.assertIn('https://github.com/yarilc/bbrelay#readme', README)
+        self.assertEqual(bbrelay_pin_problems(README, RECIPE), [])
+
+    def test_kit_release_version_is_independent_of_the_bbrelay_pin(self):
+        rewritten = README.replace(f'{KIT}-v{VERSION}', f'{KIT}-v9.9.9')
+        rewritten = rewritten.replace(f'/{KIT}/releases/download/v{VERSION}/',
+                                      f'/{KIT}/releases/download/v9.9.9/')
+        self.assertEqual(kit_release_problems(rewritten, '9.9.9'), [])
+        self.assertEqual(bbrelay_pin_problems(rewritten, RECIPE), [])
+        self.assertTrue(kit_release_problems(README, '9.9.9'))
+        self.assertIn('independent of the bbrelay version that the recipe pins',
+                      ' '.join(README.split()))
 
     def test_build_options_paths_and_commands_are_documented(self):
         for text in (

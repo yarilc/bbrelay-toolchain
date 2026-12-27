@@ -10,21 +10,21 @@ Remove the directory, and every disposable clone, once the results are recorded.
 
 ## 1. Kit version independent of the bbrelay pin
 
-- [ ] 1.1 Red. Make a disposable clone of `main` under `.scratch/<topic>/`, link `hull-core` beside it, and apply the kit-only release simulation of design D3:
+- [x] 1.1 Red. Make a disposable clone of `main` under `.scratch/<topic>/`, link `hull-core` beside it, and apply the kit-only release simulation of design D3:
   - `VERSION`, the README's kit archive names and download paths, and the `version` of `release-smoke.json` at `0.2.1`;
   - a dated `## [0.2.1]` section in `CHANGELOG.md`;
   - `recipes/bbrelay.json` unchanged.
 
   Verify that the suite reports `FAILED (failures=2)` and nothing else. The two failures must be `test_pinned_bbrelay_version_and_url_match_recipe` and `test_committed_recipe_builds_unchanged_and_passes_the_hull_core_check`, as in spike S2. `package_kit.py --check-version` must print `bbrelay-toolchain 0.2.1`. Keep the simulation steps as a script in the scratch for task 1.6.
-- [ ] 1.2 In `tests/test_readme.py`, add the helpers `kit_release_problems` and `bbrelay_pin_problems` of design D1. Rewrite `test_archive_names_and_download_paths_match_version` and `test_pinned_bbrelay_version_and_url_match_recipe` to assert that they return `[]`, and drop the `RECIPE['version'] == VERSION` assertion. Add `test_kit_release_version_is_independent_of_the_bbrelay_pin`. Verify that `python3 -I -B -m unittest tests.test_readme -v` fails only the new test, and only on the missing sentence "independent of the bbrelay version that the recipe pins".
-- [ ] 1.3 Add the `### Releases` paragraph of design D4 to `README.md`. Verify that `tests.test_readme` passes.
-- [ ] 1.4 In `tests/test_build_sh.py`, add `BBRELAY_VERSION`, read from `recipes/bbrelay.json`, and use it as design D2 lists:
+- [x] 1.2 In `tests/test_readme.py`, add the helpers `kit_release_problems` and `bbrelay_pin_problems` of design D1. Rewrite `test_archive_names_and_download_paths_match_version` and `test_pinned_bbrelay_version_and_url_match_recipe` to assert that they return `[]`, and drop the `RECIPE['version'] == VERSION` assertion. Add `test_kit_release_version_is_independent_of_the_bbrelay_pin`. Verify that `python3 -I -B -m unittest tests.test_readme -v` fails only the new test, and only on the missing sentence "independent of the bbrelay version that the recipe pins".
+- [x] 1.3 Add the `### Releases` paragraph of design D4 to `README.md`. Verify that `tests.test_readme` passes.
+- [x] 1.4 In `tests/test_build_sh.py`, add `BBRELAY_VERSION`, read from `recipes/bbrelay.json`, and use it as design D2 lists:
   - the fixture recipe's version, URL and note;
   - the expected `Installed the bbrelay toolchain recipe (bbrelay ...)` and `Toolchain recipe bbrelay ... passes the check.` lines;
   - the malformed-recipe cases.
 
   Verify that `tests.test_build_sh` passes. `grep -n '\bVERSION\b' tests/test_build_sh.py` must show `VERSION` only in its definition and in the kit directory name `bbrelay-toolchain-v{VERSION}`.
-- [ ] 1.5 Add the `### Fixed` heading and its first entry of design D6 under `## [Unreleased]` in `CHANGELOG.md`. Verify that `tests.test_release` passes, and that `git diff main -- CHANGELOG.md` adds lines under `## [Unreleased]` only.
+- [x] 1.5 Add the `### Fixed` heading and its first entry of design D6 under `## [Unreleased]` in `CHANGELOG.md`. Verify that `tests.test_release` passes, and that `git diff main -- CHANGELOG.md` adds lines under `## [Unreleased]` only.
 - [ ] 1.6 Green. Apply the simulation of task 1.1 to a new disposable clone of the branch. Verify that the suite reports `OK` with 0 skips, and that `package_kit.py --check-version` prints `bbrelay-toolchain 0.2.1`, as in spike S3. Then remove both clones.
 
 ## 2. Rollback from the previous kit release

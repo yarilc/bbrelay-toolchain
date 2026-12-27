@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The README and `build.sh` tests no longer require the kit version in
+  `VERSION` to equal the pinned bbrelay version, so a kit release can keep
+  its bbrelay pin; `README.md` now says that the two versions are
+  independent.
+
 ## [0.2.0] - 2026-12-27
 
 ### Changed

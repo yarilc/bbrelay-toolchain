@@ -15,22 +15,23 @@ ROOT = Path(__file__).resolve().parents[1]
 REQUIRE_REFERENCE_ENV = 'BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE'
 WRAPPERS = ('hull-core', 'hull-amber', 'hull-cobalt', 'hull-jade', 'hull-opal', 'hull-quartz', 'hull-slate')
 VERSION = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
+BBRELAY_VERSION = json.loads((ROOT / 'recipes' / 'bbrelay.json').read_text(encoding='utf-8'))['version']
 SHA256 = 'a' * 64
-URL = f'https://github.com/yarilc/bbrelay/releases/download/v{VERSION}/bbrelay-{VERSION}.tar'
+URL = f'https://github.com/yarilc/bbrelay/releases/download/v{BBRELAY_VERSION}/bbrelay-{BBRELAY_VERSION}.tar'
 
 
 def recipe_object(**overrides):
     recipe = {
         'schema': 2,
         'name': 'bbrelay',
-        'version': VERSION,
+        'version': BBRELAY_VERSION,
         'sources': [{
             'url': URL,
             'sha256': SHA256,
             'strip_components': 1,
         }],
         'path': ['bin'],
-        'notes': [f'Pins bbrelay {VERSION}.'],
+        'notes': [f'Pins bbrelay {BBRELAY_VERSION}.'],
         'check': ['bbrelay', '--version'],
         'default': True,
     }
@@ -161,7 +162,7 @@ class BuildShTests(unittest.TestCase):
         self.assertEqual(mode(recipe_path), 0o644)
         self.assertEqual(recipe_path.read_bytes(), expected)
         self.assertEqual(sorted(path.name for path in out_dir.iterdir()), ['bbrelay.json'])
-        self.assertIn(f'Installed the bbrelay toolchain recipe (bbrelay {VERSION}).', result.stdout)
+        self.assertIn(f'Installed the bbrelay toolchain recipe (bbrelay {BBRELAY_VERSION}).', result.stdout)
         self.assertIn(f'Recipe: {recipe_path}', result.stdout)
         self.assertIn(
             f'cd {shlex.quote(str(self.kit / "tests"))} && hull-core --hull-toolchain add {shlex.quote(str(recipe_path))}',
@@ -192,7 +193,7 @@ class BuildShTests(unittest.TestCase):
             text=True,
         )
         self.assertEqual(checked.returncode, 0, checked.stderr)
-        self.assertIn(f'Toolchain recipe bbrelay {VERSION} passes the check.', checked.stdout)
+        self.assertIn(f'Toolchain recipe bbrelay {BBRELAY_VERSION} passes the check.', checked.stdout)
 
     def test_committed_recipe_builds_unchanged_and_passes_the_hull_core_check(self):
         checkout = self.require_reference()
@@ -215,13 +216,13 @@ class BuildShTests(unittest.TestCase):
             cwd=str(check_cwd), env=env, capture_output=True, text=True,
         )
         self.assertEqual(checked.returncode, 0, checked.stderr)
-        self.assertIn(f'Toolchain recipe bbrelay {VERSION} passes the check.', checked.stdout)
+        self.assertIn(f'Toolchain recipe bbrelay {BBRELAY_VERSION} passes the check.', checked.stdout)
 
     def test_no_register_hint_suppresses_paths_and_commands(self):
         result = self.build('--no-register-hint')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.home / '.config' / 'bbrelay-toolchain' / 'bbrelay.json').read_bytes(), recipe_bytes())
-        self.assertIn(f'Installed the bbrelay toolchain recipe (bbrelay {VERSION}).', result.stdout)
+        self.assertIn(f'Installed the bbrelay toolchain recipe (bbrelay {BBRELAY_VERSION}).', result.stdout)
         self.assertNotIn('--hull-toolchain add', result.stdout)
         self.assertNotIn('Recipe:', result.stdout)
         self.assertNotIn('downloads the pinned archive', result.stdout)
@@ -283,7 +284,7 @@ class BuildShTests(unittest.TestCase):
             ('url-version', recipe_bytes(recipe_object(
                 version='9.9.9',
                 sources=[{
-                    'url': f'https://github.com/yarilc/bbrelay/releases/download/v{VERSION}/bbrelay-{VERSION}.tar',
+                    'url': f'https://github.com/yarilc/bbrelay/releases/download/v{BBRELAY_VERSION}/bbrelay-{BBRELAY_VERSION}.tar',
                     'sha256': SHA256,
                     'strip_components': 1,
                 }],
@@ -294,10 +295,10 @@ class BuildShTests(unittest.TestCase):
                 'strip_components': 1,
             }])), '64 lowercase hexadecimal digits'),
             ('wrong-url', recipe_bytes(recipe_object(sources=[{
-                'url': f'https://example.invalid/releases/download/v{VERSION}/bbrelay-{VERSION}.tar',
+                'url': f'https://example.invalid/releases/download/v{BBRELAY_VERSION}/bbrelay-{BBRELAY_VERSION}.tar',
                 'sha256': SHA256,
                 'strip_components': 1,
-            }])), f'URL for version {VERSION}'),
+            }])), f'URL for version {BBRELAY_VERSION}'),
         ]
         for name, data, message in cases:
             with self.subTest(case=name):
@@ -307,7 +308,7 @@ class BuildShTests(unittest.TestCase):
                 self.assert_refused(result, message, target)
                 if name == 'url-version':
                     self.assertIn('9.9.9', result.stderr)
-                    self.assertIn(VERSION, result.stderr)
+                    self.assertIn(BBRELAY_VERSION, result.stderr)
                 if name == 'bad-sha':
                     self.assertIn('SHA-256', result.stderr)
 

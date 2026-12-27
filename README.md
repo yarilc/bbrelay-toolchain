@@ -53,6 +53,11 @@ yet. Each release publishes `bbrelay-toolchain-v0.2.0.tar.gz` and
 attestation for each archive. The archive holds the operator files; tests,
 planning files and CI configuration stay in the repository.
 
+The kit has its own release version, independent of the bbrelay version that
+the recipe pins: a kit release can change the kit alone and keep the same
+bbrelay pin. The archive names and paths below carry the kit version, and
+"What a session gets" names the pinned bbrelay release.
+
 Before you run the archive's files, verify both:
 - **Checksum:** detects a damaged or incomplete download.
 - **Attestation:** `gh attestation verify` checks, with the

@@ -10,6 +10,16 @@
       "tests": {
         "tests/smoke-bbrelay.sh": "pass"
       }
+    },
+    {
+      "arch": "x86_64",
+      "commit": "051b56554227af767154008e1681f037d762ac17",
+      "date": "2026-12-27",
+      "operator": "yarilc",
+      "host": "Windows 11 x86_64 with WSL, Podman Machine",
+      "tests": {
+        "tests/smoke-bbrelay.sh": "pass"
+      }
     }
   ]
 }

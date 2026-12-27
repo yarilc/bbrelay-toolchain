@@ -230,13 +230,17 @@ setting up a group, role skills and commands, follow the
   boards are transient and are never upgraded. Remove `.bbrelay/` and run
   `bbrelay init`; the sessions join the new board again, and the coordinator
   queues the open units again. Keep the previous kit directory until you no
-  longer need to roll back.
-- **Roll back:** build and register the previous kit release, or run
-  `--hull-toolchain add` with its previously generated recipe. Run `add`
-  **between units, with no assignment open**. Running sessions receive the
-  previous CLI live; their next `bbrelay` command refuses the current board.
-  Remove `.bbrelay/` and run `bbrelay init`; the sessions join the new board
-  again, and the coordinator queues the open units again.
+  longer need to roll back: rolling back builds from it.
+- **Roll back:** run `./build.sh` or `.\build.ps1` again from the previous
+  kit release directory, then run the `--hull-toolchain add` command it
+  prints. Every kit release writes `bbrelay.json` to the same default recipe
+  directory, so the upgrade's build replaced the previous recipe there.
+  Register an earlier recipe directly only if its build wrote it to another
+  directory with `--recipe-dir` or `-RecipeDir`, or you kept a copy of it.
+  Run `add` **between units, with no assignment open**. Running sessions
+  receive the previous CLI live; their next `bbrelay` command refuses the
+  current board. Remove `.bbrelay/` and run `bbrelay init`; the sessions join
+  the new board again, and the coordinator queues the open units again.
 
 The bbrelay README's upgrade section has the operator steps; this kit only
 changes which bbrelay version the toolchain provides.

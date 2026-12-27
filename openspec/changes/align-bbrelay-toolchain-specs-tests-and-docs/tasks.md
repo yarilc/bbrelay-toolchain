@@ -25,13 +25,13 @@ Remove the directory, and every disposable clone, once the results are recorded.
 
   Verify that `tests.test_build_sh` passes. `grep -n '\bVERSION\b' tests/test_build_sh.py` must show `VERSION` only in its definition and in the kit directory name `bbrelay-toolchain-v{VERSION}`.
 - [x] 1.5 Add the `### Fixed` heading and its first entry of design D6 under `## [Unreleased]` in `CHANGELOG.md`. Verify that `tests.test_release` passes, and that `git diff main -- CHANGELOG.md` adds lines under `## [Unreleased]` only.
-- [ ] 1.6 Green. Apply the simulation of task 1.1 to a new disposable clone of the branch. Verify that the suite reports `OK` with 0 skips, and that `package_kit.py --check-version` prints `bbrelay-toolchain 0.2.1`, as in spike S3. Then remove both clones.
+- [x] 1.6 Green. Apply the simulation of task 1.1 to a new disposable clone of the branch. Verify that the suite reports `OK` with 0 skips, and that `package_kit.py --check-version` prints `bbrelay-toolchain 0.2.1`, as in spike S3. Then remove both clones.
 
 ## 2. Rollback from the previous kit release
 
-- [ ] 2.1 Red. In `test_upgrade_and_rollback_start_from_a_new_board`, keep every current assertion (design D4). Add the phrases "from the previous kit release directory" and "replaced the previous recipe", and `--recipe-dir` and `-RecipeDir`, all inside the rollback section. Verify that the test fails on the current README.
-- [ ] 2.2 Replace the end of the upgrade bullet and the whole rollback bullet in `README.md` with the text of design D4. Verify that `tests.test_readme` passes, and that the rollback bullet no longer says "previously generated recipe".
-- [ ] 2.3 Add the second `### Fixed` entry of design D6 to `CHANGELOG.md`. Verify that `tests.test_release` passes.
+- [x] 2.1 Red. In `test_upgrade_and_rollback_start_from_a_new_board`, keep every current assertion (design D4). Add the phrases "from the previous kit release directory" and "replaced the previous recipe", and `--recipe-dir` and `-RecipeDir`, all inside the rollback section. Verify that the test fails on the current README.
+- [x] 2.2 Replace the end of the upgrade bullet and the whole rollback bullet in `README.md` with the text of design D4. Verify that `tests.test_readme` passes, and that the rollback bullet no longer says "previously generated recipe".
+- [x] 2.3 Add the second `### Fixed` entry of design D6 to `CHANGELOG.md`. Verify that `tests.test_release` passes.
 
 ## 3. Behavior that the spec now states
 

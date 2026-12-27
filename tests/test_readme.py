@@ -137,6 +137,13 @@ class ReadmeTests(unittest.TestCase):
         self.assertIn('refuses the current board', flat)
         self.assertGreaterEqual(flat.count('the sessions join the new board again'), 2)
         self.assertGreaterEqual(flat.count('the coordinator queues the open units again'), 2)
+        rollback = section[section.index('**Roll back:**'):].split('\n\n', 1)[0]
+        flat_rollback = ' '.join(rollback.split())
+        for phrase in ('from the previous kit release directory',
+                       'replaced the previous recipe',
+                       '--recipe-dir',
+                       '-RecipeDir'):
+            self.assertIn(phrase, flat_rollback)
 
     def test_maintainer_checks_are_documented(self):
         for text in (

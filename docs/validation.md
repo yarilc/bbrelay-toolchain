@@ -1,5 +1,59 @@
 # Validation record
 
+## Release v0.3.0 preparation (2026-12-28)
+
+Environment: Linux `aarch64`, host Python 3.11.2; private 0700 temporary
+directories; PowerShell offline in cached `localhost/powershell:1.1.0`
+(PowerShell 7.6.11, PSScriptAnalyzer 1.25.0) with `--network=none
+--pull=never --user 1000:1000`, a read-only checkout and a writable `/work`
+tmpfs. Host unit tests used a private 0700 `TMPDIR` under `/tmp` and a
+private 0700 `HOME` outside the repository.
+
+| Check | Result |
+| --- | --- |
+| Independent pin verification | Pass: downloaded `bbrelay-0.3.0.tar` (133120 bytes) and `SHA256SUMS`; `sha256sum -c SHA256SUMS` reported `bbrelay-0.3.0.tar: OK`; rebuilt the archive from tag `v0.3.0` (commit `c44d50e5a5a9d1aecfa3971cc2aaff84e6c05f95`) with `python3 -I -B tools/pack.py`; `cmp` exited 0 and both archives had SHA-256 `4559ff07e5073ee6a893a3d2736d50eccb12c695e1646b85aede8e892d353584`. |
+| Full unit suite with the real archive: `TMPDIR=... BBRELAY_TOOLCHAIN_TEST_TMPDIR=... HULL_TEST_TMPDIR=... HULL_REFERENCE_DIR=<hull-core> BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1 BBRELAY_RELEASE_ARCHIVE=<downloaded bbrelay-0.3.0.tar> python3 -I -B -m unittest discover -s tests -v` | Pass: `Ran 43 tests in 1.599s`, `OK`, 0 skips (exit 0). |
+| `tests/build_ps1_tests.ps1` and PSScriptAnalyzer 1.25.0 offline in `localhost/powershell:1.1.0` | Pass: `Passed: 12, failed: 0, skipped: 1` (Windows-only UNC case), exit 0; `HULL_POWERSHELL_IMAGE=localhost/powershell:1.1.0 bash ../hull-core/tools/powershell.sh .` exit 0 with no PSScriptAnalyzer findings. |
+| ShellCheck: pinned image `docker.io/koalaman/shellcheck@sha256:f619045892a01fc24fca1f0e496db18fc4f8db6f71bd691d3042ad33bfac6514` and `git diff --exit-code main -- '*.sh'` | Unavailable: `podman image exists` exited 1 (image absent); `git diff --exit-code main -- '*.sh'` exited 0 and `git diff --name-only main -- '*.sh'` was empty, so no shell script changed. |
+| `python3 -I -B .github/scripts/package_kit.py --check-version` | Pass: `bbrelay-toolchain 0.3.0` (exit 0). |
+| `python3 -I -B .github/scripts/package_kit.py --check-tag v0.3.0` | Pass: `bbrelay-toolchain v0.3.0` (exit 0). |
+| `python3 -I -B .github/scripts/package_kit.py --report-smoke` | Exit 0: `note: release-smoke.json does not confirm v0.3.0: x86_64: no run recorded \| aarch64: no run recorded`. |
+| `python3 -I -B .github/scripts/package_kit.py --extract-notes 0.3.0` | Pass: printed the `0.3.0` section body starting `### Changed` with no `## ` heading, 794 bytes (exit 0). |
+| Packaging dry run: `python3 -I -B .github/scripts/package_kit.py --tag v0.3.0 --output-dir <private tmp>` and `sha256sum -c SHA256SUMS` | Pass: `Packaged bbrelay-toolchain-v0.3.0.tar.gz and bbrelay-toolchain-v0.3.0.zip (7 files)`; both `OK`. `SHA256SUMS`: `6111333c0c007baffb2e2a06fbd41eaf7979c23fbe92afd953e6bc8b223c45a5  bbrelay-toolchain-v0.3.0.tar.gz` and `3255ec4114c6357d887106e9d2b7a7cda0a85bad45a6cfd9ba4c62aad32d199d  bbrelay-toolchain-v0.3.0.zip` (12016 and 38061 bytes); output directory removed. |
+| `python3 -I -B ../hull-core/tools/update-check.py inventory` | Pass: `bbrelay (kits): version=0.3.0`; `Inventory gaps` and `Copies that differ` empty (exit 0). |
+| `python3 -I -B ../hull-core/tools/update-check.py check --input bbrelay` | Pass: version `0.3.0`, keep, nothing newer; `Inventory gaps: None.`; `Copies that differ: None.` (exit 0). |
+| `openspec validate --all --strict` | Pass: `1 passed, 0 failed (1 items)`, exit 0. |
+| `git diff --check main` | Pass (exit 0). |
+| Markdown links, anchors and GFM table cells for `README.md`, `CHANGELOG.md`, `AGENTS.md` and `docs/validation.md` | Pass: `checked 4 files; problems 0`, exit 0. |
+| `python3 -I -B .github/scripts/privacy.py staged` and `python3 -I -B .github/scripts/privacy.py check --ref HEAD` | Pass (exit 0). |
+
+Real `x86_64` and `aarch64` operator smoke runs recorded in
+`release-smoke.json` remain pending before tagging `v0.3.0`.
+
+## Release v0.3.0 pin verification and admission (2026-12-28)
+
+- **Release:** `bbrelay` `v0.3.0`, published at `2026-12-28T10:57:20Z`;
+  final release, not draft or pre-release, not withdrawn, no younger fix.
+- **Changelog review:** release notes reviewed (`bbrelay-leave`, the
+  non-OpenSpec / merge-only unit contracts for the runner, verifier and
+  archiver, the `bbrelay log --follow` removal-race fix, and the README
+  verification clarification): no breaking changes (`BOARD_FORMAT = 1`
+  unchanged), no new network endpoints, Python 3.9+ unchanged, MIT license
+  unchanged, no advisories.
+- **Admission (design D5):** admitted under the bounded
+  `wait_exempt_below: "1.0.0"` exemption: the 36-hour public-release wait
+  does not apply before `1.0.0`, the exemption ends at `1.0.0`, and every
+  other condition of the upstream update admission policy holds.
+- **Independent verification:** the downloaded GitHub Release
+  `bbrelay-0.3.0.tar`, its `SHA256SUMS` line, and the archive rebuilt from
+  tag `v0.3.0` (commit `c44d50e5a5a9d1aecfa3971cc2aaff84e6c05f95`) with
+  `python3 -I -B tools/pack.py` are byte-identical with the single SHA-256
+  (`sha256sum -c SHA256SUMS` reported `bbrelay-0.3.0.tar: OK`):
+
+```text
+4559ff07e5073ee6a893a3d2736d50eccb12c695e1646b85aede8e892d353584  bbrelay-0.3.0.tar
+```
+
 ## align-bbrelay-toolchain-specs-tests-and-docs (2026-12-27)
 
 Environment: Linux `aarch64`, host Python 3.11.2; unit tests used a private

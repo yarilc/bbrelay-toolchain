@@ -29,16 +29,16 @@ $validRecipe = @'
 {
   "schema": 2,
   "name": "bbrelay",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "sources": [
     {
-      "url": "https://github.com/yarilc/bbrelay/releases/download/v0.2.0/bbrelay-0.2.0.tar",
+      "url": "https://github.com/yarilc/bbrelay/releases/download/v0.3.0/bbrelay-0.3.0.tar",
       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "strip_components": 1
     }
   ],
   "path": ["bin"],
-  "notes": ["Pins bbrelay 0.2.0."],
+  "notes": ["Pins bbrelay 0.3.0."],
   "check": ["bbrelay", "--version"],
   "default": true
 }
@@ -224,7 +224,7 @@ Invoke-TestCase 'Default build installs the unchanged recipe with the py launche
     $names = @(Get-ChildItem -LiteralPath $outDir -Force | ForEach-Object { $_.Name })
     Confirm-Condition ($names.Count -eq 1 -and $names[0] -ceq 'bbrelay.json') ('files: ' + ($names -join ', '))
     $registerDir = Join-Path $testKit 'tests'
-    Confirm-Condition ($r.Stdout.Contains('Installed the bbrelay toolchain recipe (bbrelay 0.2.0).')) 'missing summary'
+    Confirm-Condition ($r.Stdout.Contains('Installed the bbrelay toolchain recipe (bbrelay 0.3.0).')) 'missing summary'
     Confirm-Condition ($r.Stdout.Contains('Recipe: ' + $recipePath)) 'missing installed recipe path'
     Confirm-Condition ($r.Stdout.Contains("Set-Location -LiteralPath '" + $registerDir.Replace("'", "''") + "'")) 'missing Set-Location'
     Confirm-Condition ($r.Stdout.Contains("hull-core --hull-toolchain add '" + $recipePath.Replace("'", "''") + "'")) 'missing add command'
@@ -320,10 +320,10 @@ Invoke-TestCase 'A Python recipe check failure prints no command and writes no r
     $testKit = Write-TestKit $work
     $scriptPath = Join-Path $testKit 'build.ps1'
     $outDir = Join-Path (Join-Path $work 'LocalAppData') 'bbrelay-toolchain'
-    $message = 'recipe version 9.9.9 does not match URL version 0.2.0'
+    $message = 'recipe version 9.9.9 does not match URL version 0.3.0'
     $r = Invoke-BuildScript $scriptPath '' $work @{ STUB_VALIDATION_ERROR = $message }
     Confirm-Refused $r $message $outDir
-    Confirm-Condition ($r.Stderr.Contains('9.9.9') -and $r.Stderr.Contains('0.2.0')) 'both versions missing'
+    Confirm-Condition ($r.Stderr.Contains('9.9.9') -and $r.Stderr.Contains('0.3.0')) 'both versions missing'
 }
 
 Invoke-TestCase 'Malformed recipe JSON is refused before writing' {

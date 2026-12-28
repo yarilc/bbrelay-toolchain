@@ -1,7 +1,7 @@
 # bbrelay-toolchain
 
 A toolchain kit that brings [bbrelay](https://github.com/yarilc/bbrelay)
-`0.2.0` into the shared sandbox toolchain library of the Hull wrappers
+`0.3.0` into the shared sandbox toolchain library of the Hull wrappers
 (`hull-core` and its sibling wrappers).
 
 ## What a session gets
@@ -10,13 +10,13 @@ The kit carries one architecture-independent schema 2 recipe,
 `recipes/bbrelay.json`, and no bbrelay sources or archive. Its only source is
 the published bbrelay release archive:
 
-- release: https://github.com/yarilc/bbrelay/releases/tag/v0.2.0
-- archive: https://github.com/yarilc/bbrelay/releases/download/v0.2.0/bbrelay-0.2.0.tar
-- SHA-256: `e170831e661fe20a7693348f937d79177986030e17174522103a10bede2722f3`
+- release: https://github.com/yarilc/bbrelay/releases/tag/v0.3.0
+- archive: https://github.com/yarilc/bbrelay/releases/download/v0.3.0/bbrelay-0.3.0.tar
+- SHA-256: `4559ff07e5073ee6a893a3d2736d50eccb12c695e1646b85aede8e892d353584`
 
 The recipe is a default toolchain with `"path": ["bin"]`: in a new session of
 any Hull wrapper, `bbrelay` resolves to `/toolchains/bbrelay/bin/bbrelay` and
-`bbrelay --version` prints `bbrelay 0.2.0`. It declares no environment
+`bbrelay --version` prints `bbrelay 0.3.0`. It declares no environment
 variables, state paths, registries or required toolchains.
 
 The toolchain gives a session the `bbrelay` CLI and its role skills. Setting up
@@ -48,8 +48,8 @@ inside the directory it runs from. Run the commands as the build prints them.
 
 Install the kit from its [GitHub Releases](https://github.com/yarilc/bbrelay-toolchain/releases),
 not from a clone: `main` can hold changes that no release has smoke-tested
-yet. Each release publishes `bbrelay-toolchain-v0.2.0.tar.gz` and
-`bbrelay-toolchain-v0.2.0.zip`, with `SHA256SUMS` and a build provenance
+yet. Each release publishes `bbrelay-toolchain-v0.3.0.tar.gz` and
+`bbrelay-toolchain-v0.3.0.zip`, with `SHA256SUMS` and a build provenance
 attestation for each archive. The archive holds the operator files; tests,
 planning files and CI configuration stay in the repository.
 
@@ -66,7 +66,7 @@ Before you run the archive's files, verify both:
   download, but does not prove where the archive came from.
 
 Each archive extracts into its own versioned directory, such as
-`bbrelay-toolchain-v0.2.0/`. Extract it under a kit directory such as
+`bbrelay-toolchain-v0.3.0/`. Extract it under a kit directory such as
 `~/kits/` or `C:\Kits\`, never directly in your home directory: the build
 scripts stop there and ask you to move the kit into a subdirectory.
 
@@ -83,18 +83,18 @@ Download the release into `~/kits`, verify it and extract it:
 
 ```bash
 mkdir -p ~/kits && cd ~/kits
-curl -fLO https://github.com/yarilc/bbrelay-toolchain/releases/download/v0.2.0/bbrelay-toolchain-v0.2.0.tar.gz
-curl -fLO https://github.com/yarilc/bbrelay-toolchain/releases/download/v0.2.0/SHA256SUMS
-grep ' bbrelay-toolchain-v0.2.0.tar.gz$' SHA256SUMS | sha256sum -c -
-gh attestation verify bbrelay-toolchain-v0.2.0.tar.gz --repo yarilc/bbrelay-toolchain \
+curl -fLO https://github.com/yarilc/bbrelay-toolchain/releases/download/v0.3.0/bbrelay-toolchain-v0.3.0.tar.gz
+curl -fLO https://github.com/yarilc/bbrelay-toolchain/releases/download/v0.3.0/SHA256SUMS
+grep ' bbrelay-toolchain-v0.3.0.tar.gz$' SHA256SUMS | sha256sum -c -
+gh attestation verify bbrelay-toolchain-v0.3.0.tar.gz --repo yarilc/bbrelay-toolchain \
   --signer-workflow yarilc/bbrelay-toolchain/.github/workflows/release.yml
-tar -xzf bbrelay-toolchain-v0.2.0.tar.gz
+tar -xzf bbrelay-toolchain-v0.3.0.tar.gz
 ```
 
 Then build from the extracted directory:
 
 ```bash
-cd ~/kits/bbrelay-toolchain-v0.2.0
+cd ~/kits/bbrelay-toolchain-v0.3.0
 ./build.sh
 ```
 
@@ -106,12 +106,12 @@ Options of `build.sh`:
 - `--no-register-hint`: omit the installed path and registration command.
 
 The script refuses to run as root. With the kit in
-`~/kits/bbrelay-toolchain-v0.2.0`, it writes
+`~/kits/bbrelay-toolchain-v0.3.0`, it writes
 `~/.config/bbrelay-toolchain/bbrelay.json` and prints the registration
 command, for example:
 
 ```bash
-cd /home/me/kits/bbrelay-toolchain-v0.2.0 && hull-core --hull-toolchain add /home/me/.config/bbrelay-toolchain/bbrelay.json
+cd /home/me/kits/bbrelay-toolchain-v0.3.0 && hull-core --hull-toolchain add /home/me/.config/bbrelay-toolchain/bbrelay.json
 ```
 
 Any of the seven Hull products (`hull-core`, `hull-amber`, `hull-cobalt`,
@@ -130,18 +130,18 @@ macOS wrapper, download the release into `~/kits`, verify it and extract it
 
 ```bash
 mkdir -p ~/kits && cd ~/kits
-curl -fLO https://github.com/yarilc/bbrelay-toolchain/releases/download/v0.2.0/bbrelay-toolchain-v0.2.0.tar.gz
-curl -fLO https://github.com/yarilc/bbrelay-toolchain/releases/download/v0.2.0/SHA256SUMS
-grep ' bbrelay-toolchain-v0.2.0.tar.gz$' SHA256SUMS | shasum -a 256 -c -
-gh attestation verify bbrelay-toolchain-v0.2.0.tar.gz --repo yarilc/bbrelay-toolchain \
+curl -fLO https://github.com/yarilc/bbrelay-toolchain/releases/download/v0.3.0/bbrelay-toolchain-v0.3.0.tar.gz
+curl -fLO https://github.com/yarilc/bbrelay-toolchain/releases/download/v0.3.0/SHA256SUMS
+grep ' bbrelay-toolchain-v0.3.0.tar.gz$' SHA256SUMS | shasum -a 256 -c -
+gh attestation verify bbrelay-toolchain-v0.3.0.tar.gz --repo yarilc/bbrelay-toolchain \
   --signer-workflow yarilc/bbrelay-toolchain/.github/workflows/release.yml
-tar -xzf bbrelay-toolchain-v0.2.0.tar.gz
+tar -xzf bbrelay-toolchain-v0.3.0.tar.gz
 ```
 
 Then build from the extracted directory:
 
 ```bash
-cd ~/kits/bbrelay-toolchain-v0.2.0
+cd ~/kits/bbrelay-toolchain-v0.3.0
 ./build.sh
 ```
 
@@ -165,12 +165,12 @@ its `SHA256SUMS` line, verify its attestation and extract it:
 ```powershell
 New-Item -ItemType Directory -Force -Path C:\Kits | Out-Null
 Set-Location -LiteralPath C:\Kits
-Invoke-WebRequest -UseBasicParsing -OutFile bbrelay-toolchain-v0.2.0.zip -Uri https://github.com/yarilc/bbrelay-toolchain/releases/download/v0.2.0/bbrelay-toolchain-v0.2.0.zip
-Invoke-WebRequest -UseBasicParsing -OutFile SHA256SUMS -Uri https://github.com/yarilc/bbrelay-toolchain/releases/download/v0.2.0/SHA256SUMS
-$hash = (Get-FileHash -Algorithm SHA256 -LiteralPath bbrelay-toolchain-v0.2.0.zip).Hash.ToLowerInvariant()
-if (-not (Get-Content -LiteralPath SHA256SUMS | Where-Object { $_ -eq "$hash  bbrelay-toolchain-v0.2.0.zip" })) { throw 'bbrelay-toolchain-v0.2.0.zip does not match SHA256SUMS' }
-gh attestation verify bbrelay-toolchain-v0.2.0.zip --repo yarilc/bbrelay-toolchain --signer-workflow yarilc/bbrelay-toolchain/.github/workflows/release.yml
-Expand-Archive -LiteralPath bbrelay-toolchain-v0.2.0.zip -DestinationPath C:\Kits
+Invoke-WebRequest -UseBasicParsing -OutFile bbrelay-toolchain-v0.3.0.zip -Uri https://github.com/yarilc/bbrelay-toolchain/releases/download/v0.3.0/bbrelay-toolchain-v0.3.0.zip
+Invoke-WebRequest -UseBasicParsing -OutFile SHA256SUMS -Uri https://github.com/yarilc/bbrelay-toolchain/releases/download/v0.3.0/SHA256SUMS
+$hash = (Get-FileHash -Algorithm SHA256 -LiteralPath bbrelay-toolchain-v0.3.0.zip).Hash.ToLowerInvariant()
+if (-not (Get-Content -LiteralPath SHA256SUMS | Where-Object { $_ -eq "$hash  bbrelay-toolchain-v0.3.0.zip" })) { throw 'bbrelay-toolchain-v0.3.0.zip does not match SHA256SUMS' }
+gh attestation verify bbrelay-toolchain-v0.3.0.zip --repo yarilc/bbrelay-toolchain --signer-workflow yarilc/bbrelay-toolchain/.github/workflows/release.yml
+Expand-Archive -LiteralPath bbrelay-toolchain-v0.3.0.zip -DestinationPath C:\Kits
 ```
 
 If you downloaded the archive with a browser instead, Windows marks the
@@ -178,13 +178,13 @@ extracted scripts as downloaded from the internet and `RemoteSigned` refuses to
 run them. After verifying the archive, unblock them once:
 
 ```powershell
-Get-ChildItem -LiteralPath C:\Kits\bbrelay-toolchain-v0.2.0 -Recurse | Unblock-File
+Get-ChildItem -LiteralPath C:\Kits\bbrelay-toolchain-v0.3.0 -Recurse | Unblock-File
 ```
 
 Then build from the extracted directory:
 
 ```powershell
-Set-Location -LiteralPath C:\Kits\bbrelay-toolchain-v0.2.0
+Set-Location -LiteralPath C:\Kits\bbrelay-toolchain-v0.3.0
 .\build.ps1
 ```
 
@@ -199,7 +199,7 @@ are restored and no command is printed. `-NoRegisterHint` also publishes a
 read-only recipe. The script prints PowerShell commands, for example:
 
 ```powershell
-Set-Location -LiteralPath 'C:\Kits\bbrelay-toolchain-v0.2.0'
+Set-Location -LiteralPath 'C:\Kits\bbrelay-toolchain-v0.3.0'
 hull-core --hull-toolchain add 'C:\Users\me\AppData\Local\bbrelay-toolchain\bbrelay.json'
 ```
 
@@ -215,7 +215,7 @@ hull-core --hull-toolchain verify bbrelay
 hull-core --hull-toolchain remove bbrelay
 ```
 
-Inside a new session, `bbrelay --version` prints `bbrelay 0.2.0` offline. For
+Inside a new session, `bbrelay --version` prints `bbrelay 0.3.0` offline. For
 setting up a group, role skills and commands, follow the
 [bbrelay README](https://github.com/yarilc/bbrelay#readme).
 

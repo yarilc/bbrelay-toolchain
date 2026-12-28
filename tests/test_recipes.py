@@ -16,7 +16,7 @@ RECIPE = ROOT / 'recipes' / 'bbrelay.json'
 VALIDATION = ROOT / 'docs' / 'validation.md'
 REQUIRE_REFERENCE_ENV = 'BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE'
 URL_TEMPLATE = 'https://github.com/yarilc/bbrelay/releases/download/v{version}/bbrelay-{version}.tar'
-PIN_SECTION = '## Release v0.2.0 pin verification and admission (2026-12-27)'
+PIN_SECTION = '## Release v0.3.0 pin verification and admission (2026-12-28)'
 
 
 def load_recipe(path=RECIPE):
@@ -81,16 +81,16 @@ class RecipeContentTests(unittest.TestCase):
         self.assertEqual(recipe, {
             'schema': 2,
             'name': 'bbrelay',
-            'version': '0.2.0',
+            'version': '0.3.0',
             'sources': [{
-                'url': recipe_url('0.2.0'),
-                'sha256': 'e170831e661fe20a7693348f937d79177986030e17174522103a10bede2722f3',
+                'url': recipe_url('0.3.0'),
+                'sha256': '4559ff07e5073ee6a893a3d2736d50eccb12c695e1646b85aede8e892d353584',
                 'strip_components': 1,
             }],
             'path': ['bin'],
             'notes': [
-                'Pins the bbrelay v0.2.0 release from '
-                'https://github.com/yarilc/bbrelay/releases/tag/v0.2.0.',
+                'Pins the bbrelay v0.3.0 release from '
+                'https://github.com/yarilc/bbrelay/releases/tag/v0.3.0.',
                 'bbrelay setup and commands: https://github.com/yarilc/bbrelay#readme',
             ],
             'check': ['bbrelay', '--version'],
@@ -100,7 +100,7 @@ class RecipeContentTests(unittest.TestCase):
             self.assertNotIn(forbidden, recipe)
         for note in recipe['notes']:
             self.assertLessEqual(len(note), 300)
-        self.assertTrue(any('bbrelay v0.2.0' in note for note in recipe['notes']))
+        self.assertTrue(any('bbrelay v0.3.0' in note for note in recipe['notes']))
         self.assertTrue(any('https://github.com/yarilc/bbrelay#readme' in note for note in recipe['notes']))
 
     def test_url_and_version_agree_and_disagreement_names_both_versions(self):
@@ -122,7 +122,7 @@ class RecipeContentTests(unittest.TestCase):
         section = validation.split(PIN_SECTION, 1)[1].split('\n## ', 1)[0]
         record_digests = set(re.findall(r'(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])', section))
         self.assertEqual(record_digests, {digest})
-        self.assertIn(f'{digest}  bbrelay-0.2.0.tar', section)
+        self.assertIn(f'{digest}  bbrelay-0.3.0.tar', section)
         self.assertIn('rebuilt', section)
 
     def test_repo_text_files_use_lf_and_no_bom(self):
@@ -162,7 +162,7 @@ class ReferenceCheckTests(unittest.TestCase):
         checkout = require_reference(self)
         result = self.run_check(checkout)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('Toolchain recipe bbrelay 0.2.0 passes the check.', result.stdout)
+        self.assertIn('Toolchain recipe bbrelay 0.3.0 passes the check.', result.stdout)
 
 
 class ReferenceDiscoveryTests(unittest.TestCase):

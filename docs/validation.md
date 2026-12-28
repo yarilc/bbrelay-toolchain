@@ -1,5 +1,20 @@
 # Validation record
 
+## Release v0.3.0 publication (2026-12-28)
+
+| Check | Result |
+| --- | --- |
+| Hosted CI run `52297193933` on `8d25d3f` (`main`, `Merge record-x86-64-smoke-v030`) | `completed` / `success` (attempt 1). |
+| `package_kit.py --check-smoke v0.3.0` at `8d25d3f` | `x86_64` confirmed at `95ca81c46b26ca2d9200c79291aa39e24a84c5b1`; `aarch64` confirmed at `92567b0f17d4e1d02f1b5f51368a1fcb0e7d228d`. |
+| Annotated tag `v0.3.0` (`57c459eb` -> `8d25d3f`) | Created and pushed (`git ls-remote` matches). |
+| Hosted `Release` workflow run `52297673732` | `completed` / `success`; `verify / verify` and `release` succeeded. |
+| Published GitHub Release `bbrelay-toolchain v0.3.0` (`2026-12-28T12:45:41Z`) | Non-draft, non-prerelease. |
+| `bbrelay-toolchain-v0.3.0.tar.gz` (12020 bytes) | SHA-256 `d9286fc021246fc83d0d6ed05d65528d6df024ef4f9c54af528d4b16655071f2` (matches local deterministic dry run at `SOURCE_DATE_EPOCH=1798461527`). |
+| `bbrelay-toolchain-v0.3.0.zip` (38061 bytes) | SHA-256 `85bef045de69b22e4508ab34ab520286ab79007ded61dcf09a1bf30e0d476e9c` (matches local deterministic dry run at `SOURCE_DATE_EPOCH=1798461527`). |
+| `SHA256SUMS` (193 bytes) | SHA-256 `9a0f826420e933c1208b77bd7cb7953231fc59653dd4b6ba61339006f2e0bee9` (exact match; `sha256sum -c SHA256SUMS` reported both archives `OK`). |
+| Build provenance attestation (`https://slsa.dev/provenance/v1`) | Verified across all 3 subjects with matching SHA-256 digests. |
+| Release notes body | Exact byte-for-byte match with `package_kit.py --extract-notes 0.3.0` (794 bytes). |
+
 ## Release v0.3.0 preparation (2026-12-28)
 
 Environment: Linux `aarch64`, host Python 3.11.2; private 0700 temporary

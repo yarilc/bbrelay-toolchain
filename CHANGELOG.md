@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
+### Changed
+
+- Pin `bbrelay` to the `0.3.0` release archive (`bbrelay-0.3.0.tar`, SHA-256
+  `4559ff07e5073ee6a893a3d2736d50eccb12c695e1646b85aede8e892d353584`),
+  bringing the `bbrelay-leave` skill, non-OpenSpec / merge-only unit
+  contracts for the runner, verifier and archiver, and the
+  `bbrelay log --follow` removal-race fix.
+- Updated the release instructions in `README.md` for `0.3.0`.
+
 ### Fixed
 
 - The README and `build.sh` tests no longer require the kit version in

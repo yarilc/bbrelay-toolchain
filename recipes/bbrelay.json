@@ -1,11 +1,11 @@
 {
   "schema": 2,
   "name": "bbrelay",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "sources": [
     {
-      "url": "https://github.com/yarilc/bbrelay/releases/download/v0.2.0/bbrelay-0.2.0.tar",
-      "sha256": "e170831e661fe20a7693348f937d79177986030e17174522103a10bede2722f3",
+      "url": "https://github.com/yarilc/bbrelay/releases/download/v0.3.0/bbrelay-0.3.0.tar",
+      "sha256": "4559ff07e5073ee6a893a3d2736d50eccb12c695e1646b85aede8e892d353584",
       "strip_components": 1
     }
   ],
@@ -13,7 +13,7 @@
     "bin"
   ],
   "notes": [
-    "Pins the bbrelay v0.2.0 release from https://github.com/yarilc/bbrelay/releases/tag/v0.2.0.",
+    "Pins the bbrelay v0.3.0 release from https://github.com/yarilc/bbrelay/releases/tag/v0.3.0.",
     "bbrelay setup and commands: https://github.com/yarilc/bbrelay#readme"
   ],
   "check": [

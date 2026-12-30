@@ -1,5 +1,6 @@
-"""Tests for the committed schema 2 bbrelay recipe and its hull-core check."""
+"""Tests for the committed schema 2 bbrelay recipe and its hull check."""
 
+import atexit
 import copy
 import json
 import os
@@ -46,17 +47,17 @@ def url_version_problem(recipe):
 
 
 def reference_checkout(env=None, kit=ROOT):
-    """(checkout, None) for a hull-core checkout, else (None, reason)."""
+    """(checkout, None) for a hull checkout, else (None, reason)."""
     env = os.environ if env is None else env
     candidates = []
     override = env.get('HULL_REFERENCE_DIR', '').strip()
     if override:
         candidates.append(Path(override))
-    candidates.append(kit.parent / 'hull-core')
+    candidates.append(kit.parent / 'hull')
     reasons = []
     for candidate in candidates:
         if not (candidate / 'setup' / 'toolchains.py').is_file():
-            reasons.append(f'{candidate} is not a hull-core checkout')
+            reasons.append(f'{candidate} is not a hull checkout')
         elif not (candidate / 'setup' / 'family-paths.json').is_file():
             reasons.append(f'{candidate} does not support schema 2 recipes')
         else:
@@ -64,12 +65,42 @@ def reference_checkout(env=None, kit=ROOT):
     return None, '; '.join(reasons)
 
 
+_ASSEMBLED_REFERENCES = {}
+
+
+def _resolve_reference_tree(checkout):
+    """Return an assembled hull-core tree when checkout is the hull monorepo."""
+    if (checkout / 'agent' / 'profile.json').is_file():
+        return checkout
+    if not (
+        (checkout / 'tools' / 'assemble.py').is_file()
+        and (checkout / 'products' / 'hull-core' / 'agent' / 'profile.json').is_file()
+    ):
+        return checkout
+    key = str(checkout.resolve())
+    cached = _ASSEMBLED_REFERENCES.get(key)
+    if cached is not None and (cached / 'agent' / 'profile.json').is_file():
+        return cached
+    dest = Path(tempfile.mkdtemp(prefix='hull-ref-'))
+    os.chmod(dest, 0o700)
+    atexit.register(shutil.rmtree, dest, True)
+    subprocess.run(
+        [sys.executable, '-I', str(checkout / 'tools' / 'assemble.py'), 'build', 'hull-core', '--output', str(dest)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    tree = dest / 'hull-core'
+    _ASSEMBLED_REFERENCES[key] = tree
+    return tree
+
+
 def require_reference(testcase, env=None, kit=ROOT):
     env = os.environ if env is None else env
     checkout, reason = reference_checkout(env, kit)
     if checkout is not None:
-        return checkout
-    message = f'no usable hull-core checkout for the recipe check: {reason}; set HULL_REFERENCE_DIR'
+        return _resolve_reference_tree(checkout)
+    message = f'no usable hull checkout for the recipe check: {reason}; set HULL_REFERENCE_DIR'
     if env.get(REQUIRE_REFERENCE_ENV) == '1':
         testcase.fail(message)
     testcase.skipTest(message)
@@ -191,7 +222,7 @@ class ReferenceDiscoveryTests(unittest.TestCase):
         return path
 
     def test_override_comes_before_the_sibling(self):
-        sibling = self.checkout('hull-core')
+        sibling = self.checkout('hull')
         override = self.checkout('elsewhere')
         self.assertEqual(reference_checkout({'HULL_REFERENCE_DIR': str(override)}, self.kit),
                          (override, None))
@@ -203,11 +234,11 @@ class ReferenceDiscoveryTests(unittest.TestCase):
                 recorder = self.Recorder()
                 self.assertIsNone(require_reference(recorder, env, self.kit))
                 self.assertEqual(recorder.calls[0][0], kind)
-                self.assertIn('is not a hull-core checkout', recorder.calls[0][1])
+                self.assertIn('is not a hull checkout', recorder.calls[0][1])
                 self.assertIn('set HULL_REFERENCE_DIR', recorder.calls[0][1])
 
     def test_checkout_without_schema_support_is_unsupported(self):
-        self.checkout('hull-core', schema2=False)
+        self.checkout('hull', schema2=False)
         recorder = self.Recorder()
         require_reference(recorder, {REQUIRE_REFERENCE_ENV: '1'}, self.kit)
         self.assertEqual(recorder.calls[0][0], 'fail')

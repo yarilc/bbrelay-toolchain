@@ -255,16 +255,16 @@ cd ~/kits/bbrelay-toolchain
 ```
 
 Update the clone with `git pull` and use `./build.sh` or `.\build.ps1` as an
-operator does. The full unit suite runs with a hull-core checkout:
+operator does. The full unit suite runs with a hull checkout:
 
 ```bash
-BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1 HULL_REFERENCE_DIR=/path/to/hull-core \
+BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1 HULL_REFERENCE_DIR=/path/to/hull \
     python3 -m unittest discover -s tests -v
 ```
 
 Set `BBRELAY_TOOLCHAIN_TEST_TMPDIR` to a private `0700` directory on a file
 system that allows executables if the default temporary directory does not.
-The recipe check skips without a hull-core checkout, or fails under the gate
+The recipe check skips without a hull checkout, or fails under the gate
 above. In a registered offline session, run `bash tests/smoke-bbrelay.sh` to
 check the resolved CLI, its version, `init` and a unit through all five roles.
 PowerShell tests run with `tests\build_ps1_tests.ps1` on Windows PowerShell

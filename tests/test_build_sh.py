@@ -1,5 +1,6 @@
 """Host unit tests for build.sh (temporary recipe kits, no network)."""
 
+import atexit
 import json
 import os
 from pathlib import Path
@@ -76,14 +77,44 @@ def trusted_temp_root():
     return None
 
 
+_ASSEMBLED_REFERENCES = {}
+
+
+def _resolve_reference_tree(checkout):
+    """Return an assembled hull-core tree when checkout is the hull monorepo."""
+    if (checkout / 'agent' / 'profile.json').is_file():
+        return checkout
+    if not (
+        (checkout / 'tools' / 'assemble.py').is_file()
+        and (checkout / 'products' / 'hull-core' / 'agent' / 'profile.json').is_file()
+    ):
+        return checkout
+    key = str(checkout.resolve())
+    cached = _ASSEMBLED_REFERENCES.get(key)
+    if cached is not None and (cached / 'agent' / 'profile.json').is_file():
+        return cached
+    dest = Path(tempfile.mkdtemp(prefix='hull-ref-'))
+    os.chmod(dest, 0o700)
+    atexit.register(shutil.rmtree, dest, True)
+    subprocess.run(
+        [sys.executable, '-I', str(checkout / 'tools' / 'assemble.py'), 'build', 'hull-core', '--output', str(dest)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    tree = dest / 'hull-core'
+    _ASSEMBLED_REFERENCES[key] = tree
+    return tree
+
+
 def reference_checkout():
     override = os.environ.get('HULL_REFERENCE_DIR', '').strip()
     candidates = [Path(override)] if override else []
-    candidates.append(ROOT.parent / 'hull-core')
+    candidates.append(ROOT.parent / 'hull')
     for candidate in candidates:
         if (candidate / 'setup' / 'toolchains.py').is_file() and \
                 (candidate / 'setup' / 'family-paths.json').is_file():
-            return candidate
+            return _resolve_reference_tree(candidate)
     return None
 
 
@@ -140,7 +171,7 @@ class BuildShTests(unittest.TestCase):
         checkout = reference_checkout()
         if checkout is not None:
             return checkout
-        message = 'no usable hull-core checkout for the recipe check; set HULL_REFERENCE_DIR'
+        message = 'no usable hull checkout for the recipe check; set HULL_REFERENCE_DIR'
         if os.environ.get(REQUIRE_REFERENCE_ENV) == '1':
             self.fail(message)
         self.skipTest(message)

@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The shared release files (`.github/scripts/`, `.github/workflows/` and
+  `tests/test_reference_copy.py`) moved from `kit-ref-8` to `kit-ref-9`, which
+  follows the monorepo's rename from `hull-core` to `hull`.
+- The recipe check tests now assemble `hull-core` from a `hull` checkout
+  (`HULL_REFERENCE_DIR`, or else the sibling `hull`).
+
+### Fixed
+
+- `tests/smoke-bbrelay.sh` checks that `bbrelay init` installed
+  `bbrelay-leave`, as well as the five role skills, identical to the
+  toolchain's copies, and `tests/test_smoke.py` tests the six bbrelay skills
+  and fails when `bbrelay-leave` is omitted.
+- `README.md` and the spec name the six bbrelay skills (the five role skills
+  and `bbrelay-leave`), the `hull` Podman Machine (instead of a running
+  machine), its recreation steps on macOS and Windows, host CA trust in
+  `--hull-setup` / `--hull-install`, the library and snapshot paths, and
+  `HULL_TEST_TMPDIR`.
+- The `check_trusted_dir` docstring in `build.sh` and the spec requirements
+  name `hull` instead of `hull-core`.
+
 ## [0.3.0] - 2026-12-28
 
 ### Changed

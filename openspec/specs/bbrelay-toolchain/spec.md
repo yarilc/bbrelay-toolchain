@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Provides the schema 2 toolchain recipe that pins a bbrelay release and brings the `bbrelay` CLI and its role skills into the shared sandbox toolchain library of the Hull wrappers, with the pin verification record, the build scripts, the session smoke test, the operator documentation and the release files every kit carries.
+Provides the schema 2 toolchain recipe that pins a bbrelay release and brings the `bbrelay` CLI and its bbrelay skills, the five role skills and `bbrelay-leave`, into the shared sandbox toolchain library of the Hull products, with the pin verification record, the build scripts, the session smoke test, the operator documentation and the release files every kit carries.
 
 ## Requirements
 

@@ -8,8 +8,8 @@
 # Set BBRELAY_TOOLCHAIN_ROOT when the toolchain lives somewhere other than the
 # default /toolchains/bbrelay (tests use it with a private extracted archive).
 # The script checks the resolved CLI path and its version, runs `bbrelay init`
-# and checks the installed role skills, then takes one unit through all five
-# roles on a temporary board and Git repository. It removes its temporary files.
+# and checks the six installed bbrelay skills, then takes one unit through all
+# five roles on a temporary board and Git repository. It removes its temporary files.
 set -Eeuo pipefail
 
 fail() {
@@ -72,16 +72,16 @@ cd "$workspace"
 "$bbrelay_bin" init >/dev/null
 
 for folder in .agents/skills .claude/skills .rovodev/skills; do
-    for role in coordinator planner runner verifier archiver; do
+    for skill in coordinator planner runner verifier archiver leave; do
         for relative in SKILL.md agents/openai.yaml; do
-            installed=$workspace/$folder/bbrelay-$role/$relative
-            shipped=$toolchain_root/share/bbrelay/skills/bbrelay-$role/$relative
+            installed=$workspace/$folder/bbrelay-$skill/$relative
+            shipped=$toolchain_root/share/bbrelay/skills/bbrelay-$skill/$relative
             [[ -f "$installed" ]] \
-                || fail "bbrelay init did not install $folder/bbrelay-$role/$relative."
+                || fail "bbrelay init did not install $folder/bbrelay-$skill/$relative."
             [[ -f "$shipped" ]] \
                 || fail "the toolchain has no shipped skill file $shipped (see README.md)."
             cmp -s "$shipped" "$installed" \
-                || fail "installed skill $folder/bbrelay-$role/$relative differs from the toolchain's copy."
+                || fail "installed skill $folder/bbrelay-$skill/$relative differs from the toolchain's copy."
         done
     done
 done

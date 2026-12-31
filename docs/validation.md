@@ -1,5 +1,117 @@
 # Validation record
 
+## align-cli-kits-docs-and-specs (2026-12-31)
+
+Maintenance change on branch `align-cli-kits-docs-and-specs`: it aligns the
+spec, the smoke test and its fixture with `bbrelay` `0.3.0` (six bbrelay
+skills, including `bbrelay-leave`), aligns `build.sh`, `README.md` and the spec
+with the renamed `hull` monorepo and its platform guides, and records the
+`kit-ref-9` adoption. The bbrelay pin, the recipe, the build output, `VERSION`
+(`0.3.0`) and the release archive file list do not change.
+
+### Environment
+
+- Linux `aarch64`, Python 3.11.2, OpenSpec 2.4.1, rootless Podman without
+  network for the test containers.
+- Host unit tests ran in a fresh private `0700` directory under the workspace
+  `.scratch/<topic>/`, with `TMPDIR`, `HULL_TEST_TMPDIR`,
+  `BBRELAY_TOOLCHAIN_TEST_TMPDIR`, `HULL_REFERENCE_DIR=<workspace>/hull` and
+  `BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1`.
+- PowerShell tests ran offline in `localhost/powershell:1.1.0` (PowerShell
+  7.6.11, non-root `ubuntu` user, read-only kit, private `0700` tmpfs subdir);
+  PSScriptAnalyzer 1.25.0 ran through `hull/tools/powershell.sh` with
+  `HULL_POWERSHELL_IMAGE=localhost/powershell:1.1.0`.
+- The test suites ran from prepared scripts that each wrote their own log;
+  every result below was checked directly against its log.
+
+### Changes
+
+- `openspec/specs/bbrelay-toolchain/spec.md`: updated line 5 (`## Purpose`) to
+  name the bbrelay skills (the five role skills and `bbrelay-leave`) and the
+  Hull products. Requirement deltas live in
+  `openspec/changes/align-cli-kits-docs-and-specs/specs/bbrelay-toolchain/spec.md`.
+- `build.sh`: `check_trusted_dir` docstring names `hull/setup/common.py:trusted()`.
+- `tests/test_smoke.py`: fixture CLI and toolchain follow `bbrelay` `0.3.0`
+  (six skills, `bbrelay skills in ...` output, fixture-only
+  `BBRELAY_FIXTURE_OMIT_SKILL`), plus `test_missing_leave_skill_fails`.
+- `tests/smoke-bbrelay.sh`: checks all six bbrelay skills (including
+  `bbrelay-leave`) in `.agents/skills`, `.claude/skills` and `.rovodev/skills`,
+  identical to the toolchain's copies.
+- `README.md`: names the seven Hull products, the six bbrelay skills, library
+  and recipe snapshot paths, host CA trust in `--hull-setup` / `--hull-install`,
+  the `hull` Podman Machine (instead of a running machine), recreation steps on
+  macOS and Windows, and `HULL_TEST_TMPDIR`.
+- `CHANGELOG.md`: two `### Changed` and three `### Fixed` bullets under
+  `## [Unreleased]`.
+- `docs/validation.md`: this section and the `kit-ref-9` adoption section below.
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| Task 1.1: baseline on `main` | Unit suite: `Ran 43 tests in 4.201s`, `OK`, temp dir empty. PowerShell: `Passed: 12, failed: 0, skipped: 1` (Windows-only UNC case). Inventory: exit 0, `bbrelay (kits): version=0.3.0`, empty "Inventory gaps" and "Copies that differ". |
+| Task 2.1: spec Purpose | `git diff main -- openspec/specs/` changed only line 5 (`## Purpose`); `openspec validate --all --strict`: `Totals: 2 passed, 0 failed (2 items)`. |
+| Task 2.2: `build.sh` docstring | `bash -n build.sh` exit 0; `grep -n "hull-core/" build.sh` printed nothing; `test_build_sh.py`: `Ran 16 tests in 1.438s`, `OK`. |
+| Task 3.1 red: `tests/test_smoke.py` | With `tests/smoke-bbrelay.sh` unchanged: `Ran 8 tests in 4.057s`, `FAILED (failures=1)` — the 7 existing tests passed and `test_missing_leave_skill_fails` failed with `AssertionError: 0 == 0` because the script exited `0`. |
+| Task 3.2 green: `tests/smoke-bbrelay.sh` | `bash -n tests/smoke-bbrelay.sh` exit 0; executable bit preserved; all 8 tests in `test_smoke.py` passed inside the full suite below. |
+| Task 4.1: `README.md` | `test_readme.py` passed (in full suite below); `tr '\n' ' ' < README.md \| grep -c 'running Podman Machine'` printed `0`; every sentence naming role skills also names `bbrelay-leave`; macOS and Windows sections both name `--hull-toolchain restore`; `- release:` and `- archive:` lines unchanged; Markdown check: `problems 0`. |
+| Task 5.1: `CHANGELOG.md` | `package_kit.py --check-version` printed `bbrelay-toolchain 0.3.0`; `--extract-notes 0.3.0` matched `main`; diff touches `## [Unreleased]` only. |
+| Task 5.2: `docs/validation.md` | `kit-ref-9 adoption and hull rename (2026-12-30)` added above `Release v0.3.0 publication (2026-12-28)`; `## ` headings run newest first; diff against `main` only adds lines. |
+| Task 6.1: full suites | Unit suite: `Ran 44 tests in 5.064s`, `OK` (the 43 baseline tests plus `test_missing_leave_skill_fails`), temp dir empty. PowerShell: `Passed: 12, failed: 0, skipped: 1` (Windows-only UNC case). |
+| Task 6.2: ShellCheck and PSScriptAnalyzer | ShellCheck pinned image `docker.io/koalaman/shellcheck@sha256:f619045892a01fc24fca1f0e496db18fc4f8db6f71bd691d3042ad33bfac6514` is absent locally (`podman image exists` exited 1); `bash -n build.sh tests/smoke-bbrelay.sh` exited 0 instead. PSScriptAnalyzer 1.25.0 (`hull/tools/powershell.sh` with `localhost/powershell:1.1.0`): exit 0, no findings. |
+| Task 6.3: packaging | `package_kit.py --check-tag v0.3.0` printed `bbrelay-toolchain v0.3.0`; dry run packaged 7 files and `sha256sum -c SHA256SUMS` reported `OK` for both archives. |
+| Task 6.3: names, parity and inventory | `legacy-names.py .`: exit 0, no output. `parity.py check block` (from `hull`): exit 0, `block: aligned` and `claude: aligned`. `update-check.py inventory` (from `hull`): exit 0, `bbrelay (kits): version=0.3.0`, empty "Inventory gaps" and "Copies that differ". |
+| Task 6.3: text, OpenSpec and scope | `git diff --check main` exit 0; `openspec validate align-cli-kits-docs-and-specs --strict`: valid; `openspec validate --all --strict`: `Totals: 2 passed, 0 failed (2 items)`, 0 errors and 0 warnings; `git diff --exit-code main -- VERSION .github/ tests/test_reference_copy.py AGENTS.md CLAUDE.md release-smoke.json recipes/` exit 0. |
+| Task 6.5: privacy checks | `python3 -I -B .github/scripts/privacy.py staged` before committing and `python3 -I .github/scripts/privacy.py check --ref HEAD` after committing: both exit 0. |
+| Record privacy check | No workstation path, personal detail or model name; Markdown check passed. |
+
+### Unavailable in this session
+
+- **ShellCheck image:** the pinned ShellCheck 0.12.0 image is not cached locally and tests ran offline; `bash -n build.sh tests/smoke-bbrelay.sh` passed instead.
+- **Real `bbrelay` `0.3.0` release archive:** not present in the workspace, so `tests/test_smoke.py` used the updated `0.3.0` fixture CLI.
+- **Windows PowerShell 5.1, recreated Podman Machine on macOS or Windows, and hosted CI on `x86_64`:** require a Windows/macOS host or a push.
+
+### Follow-up
+
+- The verifier checks the branch. The archiver syncs the delta into `openspec/specs/` (keeping the updated `## Purpose`), archives the change and merges locally with `--no-ff`. Nothing is pushed until the maintainer asks.
+
+## kit-ref-9 adoption and hull rename (2026-12-30)
+
+Maintenance update on branch `adopt-kit-ref-9-and-sync-hull-rename` (edit
+commit `92742ae`, merged into `main` as `809a3de` on 2026-12-30). It follows
+the monorepo's rename from `hull-core` to `hull`.
+
+### Changes
+
+- Propagated `kit-ref-9` (`hull` commit `ca79dca2`) to
+  `.github/scripts/package_kit.py`, `.github/workflows/ci.yml`,
+  `.github/workflows/release.yml` and `tests/test_reference_copy.py`.
+- Synced the `AGENTS.md` family workspace block.
+- Updated the sibling `hull` lookups and `README.md` links, and made
+  `tests/test_build_sh.py` and `tests/test_recipes.py` assemble `hull-core` in
+  temporary storage for the monorepo cross-validation tests.
+
+`git show --stat 92742ae` lists 8 files, 105 insertions, 44 deletions:
+`.github/scripts/package_kit.py`, `.github/workflows/ci.yml`,
+`.github/workflows/release.yml`, `AGENTS.md`, `README.md`,
+`tests/test_build_sh.py`, `tests/test_recipes.py`,
+`tests/test_reference_copy.py`.
+
+### Verification
+
+This record holds no check results of the adoption. The commit message of
+`92742ae` summarizes the checks that ran then:
+
+- `tests/test_reference_copy.py`: `Ran 2 tests`, OK (0 skips).
+- Unit suite (`BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1`): `Ran 43 tests`, OK
+  (0 skips).
+- `package_kit.py --check-version` and `git diff --check main`: exit 0.
+
+### Follow-up
+
+- `hull`'s shared memory records the eleven toolchain kits pushed at
+  `kit-ref-9`. This record holds no hosted CI result for that push.
+
 ## Release v0.3.0 publication (2026-12-28)
 
 | Check | Result |

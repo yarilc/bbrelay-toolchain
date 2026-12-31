@@ -1,8 +1,8 @@
 # bbrelay-toolchain
 
 A toolchain kit that brings [bbrelay](https://github.com/yarilc/bbrelay)
-`0.3.0` into the shared sandbox toolchain library of the Hull wrappers
-(`hull-core` and its sibling wrappers).
+`0.3.0` into the shared sandbox toolchain library of the seven Hull products
+(see [Linux and WSL2](#linux-and-wsl2) for their names).
 
 ## What a session gets
 
@@ -19,26 +19,34 @@ any Hull wrapper, `bbrelay` resolves to `/toolchains/bbrelay/bin/bbrelay` and
 `bbrelay --version` prints `bbrelay 0.3.0`. It declares no environment
 variables, state paths, registries or required toolchains.
 
-The toolchain gives a session the `bbrelay` CLI and its role skills. Setting up
-a group, starting sessions and using the commands are documented in the
+The toolchain gives a session the `bbrelay` CLI and its six bbrelay skills,
+the five role skills and `bbrelay-leave`. Setting up a group, starting
+sessions and using the commands are documented in the
 [bbrelay README](https://github.com/yarilc/bbrelay#readme); this README covers
 only building and registering the toolchain.
 
 ## Operators
 
-Every Hull wrapper shares one host toolchain library. `build.sh` (Linux,
-standalone WSL2 and macOS) and `build.ps1` (Windows PowerShell 5.1 and
-PowerShell 7) check the committed recipe and copy it unchanged to a private
-directory outside the kit. They download nothing, pack nothing, never call
-Podman and never change the toolchain library: they print the command that
-registers the recipe.
+Every Hull product shares one toolchain library. The extracted toolchains live
+on the host on Linux and standalone WSL2, and inside the `hull` Podman Machine
+on macOS and Windows; there, the wrappers keep each registered recipe on the
+host under `~/.config/hull/shared/toolchains/` or
+`%USERPROFILE%\.config\hull\shared\toolchains\`, for `--hull-toolchain restore`.
+`build.sh` (Linux, standalone WSL2 and macOS) and `build.ps1` (Windows
+PowerShell 5.1 and PowerShell 7) check the committed recipe and copy it
+unchanged to a private directory outside the kit. They download nothing, pack
+nothing, never call Podman and never change the toolchain library: they print
+the command that registers the recipe.
 
 Prerequisites:
 - a Hull wrapper with `--hull-toolchain` support;
 - Python 3.9 or later on the host, including Windows, where `build.ps1` finds
   it as `py -3` or `python`;
 - HTTPS access to `github.com` when `--hull-toolchain add` or
-  `--hull-toolchain restore` downloads the pinned bbrelay archive.
+  `--hull-toolchain restore` downloads the pinned bbrelay archive. On a
+  network that re-signs TLS, enable host CA trust in the wrapper's
+  `--hull-setup`, or `--hull-install` on Windows, so that `add` and `restore`
+  can verify the download.
 
 Keep the kit and the recipe directory outside every sandbox workspace, and do
 not run `add` from your home directory: `--hull-toolchain add` refuses files
@@ -124,9 +132,10 @@ before extracting it.
 
 #### Install from a release
 
-From a native macOS terminal, with a running Podman Machine and a configured
-macOS wrapper, download the release into `~/kits`, verify it and extract it
-(macOS uses `shasum -a 256` for the checksum):
+From a native macOS terminal, with the `hull` Podman Machine that a wrapper's
+`--hull-setup` creates (it may be stopped: the wrappers start and stop it),
+download the release into `~/kits`, verify it and extract it (macOS uses
+`shasum -a 256` for the checksum):
 
 ```bash
 mkdir -p ~/kits && cd ~/kits
@@ -149,10 +158,15 @@ Keep the kit and the recipe directory under your home directory, which the
 Podman Machine shares at the same path, so `add` can read the recipe. Run the
 printed command from the macOS terminal.
 
+If you recreate the Podman Machine, accept the restore that `--hull-setup`
+offers, or run `hull-core --hull-toolchain restore`: it downloads and verifies
+the pinned bbrelay archive again from the saved recipe.
+
 ### Windows (Podman Machine)
 
-Prerequisites: a running Podman Machine with the WSL provider and a configured
-wrapper; Windows PowerShell 5.1 or PowerShell 7 allowing local scripts (for
+Prerequisites: `podman.exe` with WSL, and the `hull` Podman Machine that a
+wrapper's `--hull-install` or `--hull-setup` creates (it may be stopped);
+Windows PowerShell 5.1 or PowerShell 7 allowing local scripts (for
 example `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`); Python 3.9 or
 later from python.org, found as `py -3` or `python`; and the kit and recipe
 directory on a local drive letter (`C:\...`; UNC paths are refused).
@@ -203,9 +217,9 @@ Set-Location -LiteralPath 'C:\Kits\bbrelay-toolchain-v0.3.0'
 hull-core --hull-toolchain add 'C:\Users\me\AppData\Local\bbrelay-toolchain\bbrelay.json'
 ```
 
-If you recreate the Podman Machine, run `hull-core --hull-toolchain restore`:
-it downloads and verifies the pinned bbrelay archive again from the saved
-recipe.
+If you recreate the Podman Machine, accept the restore that `--hull-setup`
+offers, or run `hull-core --hull-toolchain restore`: it downloads and verifies
+the pinned bbrelay archive again from the saved recipe.
 
 ### Managing the toolchain
 
@@ -216,7 +230,7 @@ hull-core --hull-toolchain remove bbrelay
 ```
 
 Inside a new session, `bbrelay --version` prints `bbrelay 0.3.0` offline. For
-setting up a group, role skills and commands, follow the
+setting up a group, the bbrelay skills and the commands, follow the
 [bbrelay README](https://github.com/yarilc/bbrelay#readme).
 
 ## Upgrading and rolling back
@@ -262,11 +276,12 @@ BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1 HULL_REFERENCE_DIR=/path/to/hull \
     python3 -m unittest discover -s tests -v
 ```
 
-Set `BBRELAY_TOOLCHAIN_TEST_TMPDIR` to a private `0700` directory on a file
-system that allows executables if the default temporary directory does not.
-The recipe check skips without a hull checkout, or fails under the gate
-above. In a registered offline session, run `bash tests/smoke-bbrelay.sh` to
-check the resolved CLI, its version, `init` and a unit through all five roles.
+Set `BBRELAY_TOOLCHAIN_TEST_TMPDIR`, or else `HULL_TEST_TMPDIR`, to a private
+`0700` directory on a file system that allows executables if the default
+temporary directory does not. The recipe check skips without a hull checkout,
+or fails under the gate above. In a registered offline session, run
+`bash tests/smoke-bbrelay.sh` to check the resolved CLI, its version, `init`
+and its six bbrelay skills, and a unit through all five roles.
 PowerShell tests run with `tests\build_ps1_tests.ps1` on Windows PowerShell
 5.1 or PowerShell 7. Release packaging runs
 `.github/scripts/package_kit.py --check-version` and the unit tests before a

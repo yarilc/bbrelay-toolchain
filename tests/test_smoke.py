@@ -27,6 +27,7 @@ ARCHIVE_NAME = f'bbrelay-{VERSION}.tar'
 ARCHIVE_DIR = f'bbrelay-{VERSION}'
 SYSTEM_PATH = f'{Path(sys.executable).parent}:/usr/bin:/bin'
 ROLES = ('coordinator', 'planner', 'runner', 'verifier', 'archiver')
+SKILLS = ('coordinator', 'planner', 'runner', 'verifier', 'archiver', 'leave')
 
 
 def real_release_archive():
@@ -69,12 +70,14 @@ def private_dir(testcase, prefix):
 FAKE_CLI = r'''#!/usr/bin/env python3
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
 
 VERSION = __VERSION__
 ROLES = ("coordinator", "planner", "runner", "verifier", "archiver")
+SKILLS = ("coordinator", "planner", "runner", "verifier", "archiver", "leave")
 OPENSPEC = {
     "coordinator": (),
     "planner": ("openspec-propose", "openspec-update-change"),
@@ -128,15 +131,23 @@ if args == ["--version"]:
 if args == ["init"]:
     Path(".bbrelay").mkdir(exist_ok=True)
     shipped = Path(__file__).resolve().parent.parent / "share" / "bbrelay" / "skills"
+    omit = os.environ.get("BBRELAY_FIXTURE_OMIT_SKILL", "").strip()
+    written = 0
     for folder in (".agents/skills", ".claude/skills", ".rovodev/skills"):
-        for role in ROLES:
+        for skill in SKILLS:
+            if ("bbrelay-" + skill) == omit:
+                continue
             for relative in ("SKILL.md", "agents/openai.yaml"):
-                source = shipped / ("bbrelay-" + role) / relative
-                destination = Path(folder) / ("bbrelay-" + role) / relative
+                source = shipped / ("bbrelay-" + skill) / relative
+                if not source.is_file():
+                    refuse("missing shipped skill file " + str(source))
+                destination = Path(folder) / ("bbrelay-" + skill) / relative
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(str(source), str(destination))
+                written += 1
     print("Created the board at .bbrelay (format 1).")
-    print("Role skills installed.")
+    print("bbrelay skills in .agents/skills/, .claude/skills/, .rovodev/skills/: %d files written, 0 already current."
+          % written)
     sys.exit(0)
 if len(args) >= 2 and args[0] == "join":
     role = args[1]
@@ -243,17 +254,18 @@ class SmokeTests(unittest.TestCase):
         self.toolchains.mkdir()
         released.rename(self.toolchain_root)
 
-    def install_fixture(self):
-        binary = self.toolchain_root / 'bin' / 'bbrelay'
+    def install_fixture(self, root=None):
+        toolchain_root = root if root is not None else self.toolchain_root
+        binary = toolchain_root / 'bin' / 'bbrelay'
         binary.parent.mkdir(parents=True)
         binary.write_text(FAKE_CLI.replace('__VERSION__', repr(VERSION)), encoding='utf-8')
         binary.chmod(0o755)
-        for role in ROLES:
+        for skill in SKILLS:
             for relative, content in (
-                ('SKILL.md', f'# bbrelay-{role}\n'),
-                ('agents/openai.yaml', f'name: bbrelay-{role}\n'),
+                ('SKILL.md', f'# bbrelay-{skill}\n'),
+                ('agents/openai.yaml', f'name: bbrelay-{skill}\n'),
             ):
-                path = self.toolchain_root / 'share' / 'bbrelay' / 'skills' / f'bbrelay-{role}' / relative
+                path = toolchain_root / 'share' / 'bbrelay' / 'skills' / f'bbrelay-{skill}' / relative
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(content, encoding='utf-8')
 
@@ -335,6 +347,18 @@ class SmokeTests(unittest.TestCase):
     def test_smoke_script_is_executable(self):
         mode = SMOKE.stat().st_mode
         self.assertTrue(mode & 0o111, 'tests/smoke-bbrelay.sh is not executable')
+
+    def test_missing_leave_skill_fails(self):
+        fixture = self.work / 'fixture-leave' / 'bbrelay'
+        self.install_fixture(root=fixture)
+        result = self.run_smoke(
+            BBRELAY_TOOLCHAIN_ROOT=str(fixture),
+            PATH=f"{fixture / 'bin'}:{SYSTEM_PATH}",
+            BBRELAY_FIXTURE_OMIT_SKILL='bbrelay-leave',
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('bbrelay-leave', result.stderr)
+        self.assert_clean()
 
 
 if __name__ == '__main__':

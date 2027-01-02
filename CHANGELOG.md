@@ -7,8 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-02
+
 ### Changed
 
+- Pin `bbrelay` to the `0.4.0` release archive (`bbrelay-0.4.0.tar`, SHA-256
+  `8be736e5bc43d6c5cdcccc28473b2c3c689bbb3cb058bced993c28f9fa6ee8d0`),
+  bringing Mistral Vibe (`mistral-vibe`) harness support and `.vibe/skills/`,
+  working `bbrelay heartbeat` with status notes and coordinator `--stale` /
+  exit code `5`, and the hardened worker wait loop.
+- Updated `tests/smoke-bbrelay.sh` and `tests/test_smoke.py` to check
+  `.vibe/skills/` alongside `.agents/skills/`, `.claude/skills/`, and
+  `.rovodev/skills/`.
+- Updated the release instructions in `README.md` for `0.4.0`.
 - The shared release files (`.github/scripts/`, `.github/workflows/` and
   `tests/test_reference_copy.py`) moved from `kit-ref-8` to `kit-ref-9`, which
   follows the monorepo's rename from `hull-core` to `hull`.

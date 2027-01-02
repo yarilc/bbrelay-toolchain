@@ -1,5 +1,63 @@
 # Validation record
 
+## Release v0.4.0 preparation (2027-01-02)
+
+Environment: Linux `aarch64`, host Python 3.11.2, OpenSpec 2.4.1; host unit
+tests used fresh private `0700` temporary directories (removed afterwards)
+with `TMPDIR`, `HOME`, `BBRELAY_TOOLCHAIN_TEST_TMPDIR`, `HULL_TEST_TMPDIR`,
+`HULL_REFERENCE_DIR=<workspace>/hull`, `BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1`,
+and `BBRELAY_RELEASE_ARCHIVE=<downloaded bbrelay-0.4.0.tar>`; PowerShell
+checks ran offline in cached `localhost/powershell:1.1.0` with
+`--network=none --pull=never --user 1000:1000`, a read-only checkout, and a
+private `0700` subdirectory under `/work` tmpfs.
+
+| Check | Result |
+| --- | --- |
+| Independent pin verification | Pass: downloaded `bbrelay-0.4.0.tar` (143360 bytes) and `SHA256SUMS` (84 bytes); `sha256sum -c SHA256SUMS` reported `bbrelay-0.4.0.tar: OK`; rebuilt the archive from tag `v0.4.0` (commit `10c423e40afb0e129d5ac9ecc6f7622f4f6e329a`) with `python3 -I -B tools/pack.py`; `cmp` exited 0 and both archives had SHA-256 `8be736e5bc43d6c5cdcccc28473b2c3c689bbb3cb058bced993c28f9fa6ee8d0`. |
+| Full unit suite with the real archive: `BBRELAY_TOOLCHAIN_REQUIRE_REFERENCE=1 BBRELAY_RELEASE_ARCHIVE=<downloaded bbrelay-0.4.0.tar> python3 -I -B -m unittest discover -s tests -v` | Pass: `Ran 45 tests in 6.661s`, `OK`, 0 skips (exit 0); temporary directories removed and `find . -name __pycache__` empty. |
+| Forced fixture smoke suite: `BBRELAY_SMOKE_TEST_FIXTURE=1 python3 -I -B -m unittest discover -s tests -p test_smoke.py -v` | Pass: `Ran 9 tests in 3.372s`, `OK`, 0 skips (including `test_missing_vibe_skill_folder_fails` and `test_missing_leave_skill_fails`). |
+| `tests/build_ps1_tests.ps1` and PSScriptAnalyzer 1.25.0 offline in `localhost/powershell:1.1.0` | Pass: `Passed: 12, failed: 0, skipped: 1` (Windows-only UNC case), exit 0; `HULL_POWERSHELL_IMAGE=localhost/powershell:1.1.0 bash ../hull/tools/powershell.sh .` exit 0 with no PSScriptAnalyzer findings. |
+| Shell scripts: `bash -n build.sh tests/smoke-bbrelay.sh` and pinned ShellCheck image `docker.io/koalaman/shellcheck@sha256:f619045892a01fc24fca1f0e496db18fc4f8db6f71bd691d3042ad33bfac6514` | `bash -n build.sh tests/smoke-bbrelay.sh` exited 0; pinned ShellCheck image unavailable locally offline (`podman image exists` exited 1). |
+| `python3 -I -B .github/scripts/package_kit.py --check-version` | Pass: `bbrelay-toolchain 0.4.0` (exit 0). |
+| `python3 -I -B .github/scripts/package_kit.py --check-tag v0.4.0` | Pass: `bbrelay-toolchain v0.4.0` (exit 0). |
+| `python3 -I -B .github/scripts/package_kit.py --report-smoke` | Exit 0: `note: release-smoke.json does not confirm v0.4.0: x86_64: no run recorded \| aarch64: no run recorded`. |
+| `python3 -I -B .github/scripts/package_kit.py --extract-notes 0.4.0` | Pass: printed the `0.4.0` section body starting `### Changed` with no `## ` heading, 1628 bytes (exit 0). |
+| Packaging dry run: `python3 -I -B .github/scripts/package_kit.py --tag v0.4.0 --output-dir <private tmp>` and `sha256sum -c SHA256SUMS` | Pass: `Packaged bbrelay-toolchain-v0.4.0.tar.gz and bbrelay-toolchain-v0.4.0.zip (7 files)`; both `OK`. `SHA256SUMS`: `74bcced8b93dabdff776b606a20d2b79df6ef43b7638aeb78bcf287a11498da6  bbrelay-toolchain-v0.4.0.tar.gz` (12827 bytes) and `292cb041970c1b8f7bf21bc3fa89ece30a782e4d3e4c635465da3aa1317b06f5  bbrelay-toolchain-v0.4.0.zip` (40708 bytes); output directory removed. |
+| `python3 -I -B ../hull/tools/update-check.py inventory` | Pass: `bbrelay (kits): version=0.4.0`; `Inventory gaps` and `Copies that differ` empty (exit 0). |
+| `python3 -I -B ../hull/tools/update-check.py check --input bbrelay` | Pass: version `0.4.0`, `keep: nothing newer`; `Inventory gaps: None.`; `Copies that differ: None.` (exit 0). |
+| `python3 -I -B ../hull/tools/legacy-names.py .` | Pass (exit 0, no output). |
+| `openspec validate --all --strict` | Pass: `1 passed, 0 failed (1 items)`, exit 0. |
+| `git diff --check main` | Pass (exit 0). |
+| Markdown links, anchors and GFM table cells for `README.md`, `CHANGELOG.md`, `AGENTS.md` and `docs/validation.md` | Pass: `checked 4 files; problems 0`, exit 0. |
+| `python3 -I -B .github/scripts/privacy.py staged` and `python3 -I -B .github/scripts/privacy.py check --ref HEAD` | Pass (exit 0): `privacy.py staged` passed before each commit; `privacy.py check --ref HEAD` passed after commit 1 (`1773d2f`); the post-record-commit result is in the runner's report. |
+
+Real `x86_64` and `aarch64` operator smoke runs recorded in
+`release-smoke.json` remain pending before tagging `v0.4.0`.
+
+## Release v0.4.0 pin verification and admission (2027-01-02)
+
+- **Release:** `bbrelay` `v0.4.0`, published at `2027-01-02T12:55:46Z`;
+  final release, not draft or pre-release, not withdrawn, no younger fix.
+- **Changelog review:** release notes reviewed (Mistral Vibe `mistral-vibe`
+  harness support and `.vibe/skills/`, `bbrelay heartbeat` with status notes
+  and coordinator `--stale` / exit code `5`, hardened worker wait loop, and
+  CLI/README alignment): no breaking changes (`BOARD_FORMAT = 1` unchanged),
+  no new network endpoints, Python 3.9+ unchanged, MIT license unchanged, no
+  advisories.
+- **Admission (design D5):** admitted under the bounded
+  `wait_exempt_below: "1.0.0"` exemption: the 36-hour public-release wait
+  does not apply before `1.0.0`, the exemption ends at `1.0.0`, and every
+  other condition of the upstream update admission policy holds.
+- **Independent verification:** the downloaded GitHub Release
+  `bbrelay-0.4.0.tar`, its `SHA256SUMS` line, and the archive rebuilt from
+  tag `v0.4.0` (commit `10c423e40afb0e129d5ac9ecc6f7622f4f6e329a`) with
+  `python3 -I -B tools/pack.py` are byte-identical with the single SHA-256
+  (`sha256sum -c SHA256SUMS` reported `bbrelay-0.4.0.tar: OK`):
+
+```text
+8be736e5bc43d6c5cdcccc28473b2c3c689bbb3cb058bced993c28f9fa6ee8d0  bbrelay-0.4.0.tar
+```
+
 ## align-cli-kits-docs-and-specs (2026-12-31)
 
 Maintenance change on branch `align-cli-kits-docs-and-specs`: it aligns the

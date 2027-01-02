@@ -132,8 +132,11 @@ if args == ["init"]:
     Path(".bbrelay").mkdir(exist_ok=True)
     shipped = Path(__file__).resolve().parent.parent / "share" / "bbrelay" / "skills"
     omit = os.environ.get("BBRELAY_FIXTURE_OMIT_SKILL", "").strip()
+    omit_folder = os.environ.get("BBRELAY_FIXTURE_OMIT_FOLDER", "").strip()
     written = 0
-    for folder in (".agents/skills", ".claude/skills", ".rovodev/skills"):
+    for folder in (".agents/skills", ".claude/skills", ".rovodev/skills", ".vibe/skills"):
+        if folder == omit_folder:
+            continue
         for skill in SKILLS:
             if ("bbrelay-" + skill) == omit:
                 continue
@@ -146,7 +149,7 @@ if args == ["init"]:
                 shutil.copyfile(str(source), str(destination))
                 written += 1
     print("Created the board at .bbrelay (format 1).")
-    print("bbrelay skills in .agents/skills/, .claude/skills/, .rovodev/skills/: %d files written, 0 already current."
+    print("bbrelay skills in .agents/skills/, .claude/skills/, .rovodev/skills/, .vibe/skills/: %d files written, 0 already current."
           % written)
     sys.exit(0)
 if len(args) >= 2 and args[0] == "join":
@@ -358,6 +361,18 @@ class SmokeTests(unittest.TestCase):
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('bbrelay-leave', result.stderr)
+        self.assert_clean()
+
+    def test_missing_vibe_skill_folder_fails(self):
+        fixture = self.work / 'fixture-vibe' / 'bbrelay'
+        self.install_fixture(root=fixture)
+        result = self.run_smoke(
+            BBRELAY_TOOLCHAIN_ROOT=str(fixture),
+            PATH=f"{fixture / 'bin'}:{SYSTEM_PATH}",
+            BBRELAY_FIXTURE_OMIT_FOLDER='.vibe/skills',
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('.vibe/skills', result.stderr)
         self.assert_clean()
 
 

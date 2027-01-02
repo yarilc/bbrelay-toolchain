@@ -71,7 +71,7 @@ git -C "$repo" commit -q -m 'Initial commit'
 cd "$workspace"
 "$bbrelay_bin" init >/dev/null
 
-for folder in .agents/skills .claude/skills .rovodev/skills; do
+for folder in .agents/skills .claude/skills .rovodev/skills .vibe/skills; do
     for skill in coordinator planner runner verifier archiver leave; do
         for relative in SKILL.md agents/openai.yaml; do
             installed=$workspace/$folder/bbrelay-$skill/$relative

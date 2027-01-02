@@ -1,5 +1,20 @@
 # Validation record
 
+## Release v0.4.0 publication (2027-01-02)
+
+| Check | Result |
+| --- | --- |
+| Hosted CI run `53341285808` on `faa18d6` (`main`) | `completed` / `success`; `verify` succeeded. |
+| `package_kit.py --check-smoke v0.4.0` at `faa18d6` | `x86_64` and `aarch64` confirmed at `d5377bfe761797f1d92b6711447cdf6522cdb289`. |
+| Annotated tag `v0.4.0` (`4f36e32a` -> `faa18d6`) | GitHub Git API confirms the annotated tag and target commit. |
+| Hosted `Release` workflow run `53341470689` | `completed` / `success`; `verify / verify` and `release` succeeded. |
+| Published GitHub Release `bbrelay-toolchain v0.4.0` (`2027-01-02T18:46:59Z`) | Non-draft, non-prerelease. |
+| `bbrelay-toolchain-v0.4.0.tar.gz` (12830 bytes) | SHA-256 `6578b01c956248288ec620bca6fb4f3cbf39dbfdc6c48eccc81fd5df66139f83` (matches local deterministic dry run at `SOURCE_DATE_EPOCH=1798915373`). |
+| `bbrelay-toolchain-v0.4.0.zip` (40708 bytes) | SHA-256 `3bde862bb551c36b25017c92b3ed8622800496e09622b1dce62244801c666da4` (matches local deterministic dry run at `SOURCE_DATE_EPOCH=1798915373`). |
+| `SHA256SUMS` (193 bytes) | SHA-256 `c735fb0cb0bb1f618a27d6af87ebab7df565c4f3714a981c20c40df447621316` (exact match; `sha256sum -c SHA256SUMS` reported both archives `OK`). |
+| Build provenance attestation (`https://slsa.dev/provenance/v1`) | Verified through the GitHub attestations API across all 3 subjects with matching SHA-256 digests. |
+| Release notes body | Exact byte-for-byte match with `package_kit.py --extract-notes 0.4.0` (1628 bytes). |
+
 ## Release v0.4.0 preparation (2027-01-02)
 
 Environment: Linux `aarch64`, host Python 3.11.2, OpenSpec 2.4.1; host unit
